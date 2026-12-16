@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1D2733">
+<meta name="description" content="Time'On montre combien de temps il reste et ce qui vient après. Rien à installer, aucun compte, aucune donnée qui sort de l'appareil.">
+<title>Time'On</title>
+<!-- Logo de Time'On dans l'onglet : un SVG en ligne, donc pas de fichier à
+     charger et un rendu net à toutes les tailles. Il fonctionne aussi au
+     double-clic, en file://, où un fichier d'icône séparé peut être refusé. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%236B4FD0%27/%3E%3Cstop offset=%271%27 stop-color=%27%2352C6EA%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2732%27 height=%2732%27 rx=%279%27 fill=%27url(%23g)%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%279.3%27 fill=%27white%27/%3E%3Cpath d=%27M16 16 L16 6.7 A9.3 9.3 0 1 1 7.95 20.65 Z%27 fill=%27%236B4FD0%27/%3E%3C/svg%3E">
+<!-- Le numéro de version force le navigateur à recharger le fichier quand il
+     change, au lieu de garder celui qu'il a en cache. GitHub Pages sert les
+     fichiers avec Cache-Control: max-age=600 : sans ce numéro, une mise en
+     ligne s'affiche cassée pendant dix minutes pour qui a déjà visité le site.
+     Même numéro sur la feuille de style et sur tous les scripts, en bas de
+     page : à incrémenter partout d'un coup à chaque mise en ligne, comme
+     dans Pictool et Com'On. -->
+<link rel="stylesheet" href="css/app.css?v=1">
+</head>
+<body data-ecran="accueil">
+
+<!-- ===== En-tête : tout ce qui s'adresse à l'adulte, en haut, en retrait
+     de la zone du pouce. Masquée pendant que le minuteur tourne, pour
+     qu'il ne reste rien à toucher à côté. ===== -->
+<header class="entete" id="entete">
+  <div class="marque">
+    <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="timeon-fond" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#6B4FD0"/>
+          <stop offset="1" stop-color="#52C6EA"/>
+        </linearGradient>
+      </defs>
+      <rect width="32" height="32" rx="9" fill="url(#timeon-fond)"/>
+      <circle cx="16" cy="16" r="9.3" fill="#fff"/>
+      <path d="M16 16 L16 6.7 A9.3 9.3 0 1 1 7.95 20.65 Z" fill="#6B4FD0"/>
+    </svg>
+    <span class="marque-nom">Time'On<small>combien de temps il reste</small></span>
+  </div>
+
+  <!-- Com'Pass : l'accueil de la suite, d'où l'on atteint aussi les deux
+       autres applications. Le title dit où le lien emmène. -->
+  <a class="lien-compass" href="https://julienverstraet.github.io/"
+     aria-label="Com'Pass, l'accueil des applications"
+     title="Com'Pass, l'accueil des applications : de là, on rejoint aussi Pictool, pour fabriquer des supports visuels, et Com'On, pour parler avec des images">
+    <svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="compass-fond" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#A73A64"/>
+          <stop offset=".5" stop-color="#6B4FD0"/>
+          <stop offset="1" stop-color="#52C6EA"/>
+        </linearGradient>
+      </defs>
+      <rect width="32" height="32" rx="9" fill="url(#compass-fond)"/>
+      <path d="M11.5 22.3 L9 28.8 L16.3 23.4 Z" fill="#fff"/>
+      <circle cx="16" cy="14.8" r="9.3" fill="#fff"/>
+      <path d="M20.24 10.56 L17.48 16.28 L14.52 13.32 Z" fill="#ED8B00"/>
+      <path d="M11.76 19.04 L17.48 16.28 L14.52 13.32 Z" fill="#1C9C4D"/>
+    </svg>
+    <span>Com'Pass</span>
+  </a>
+
+  <button type="button" class="btn-entete" id="btn-theme" aria-label="Passer en thème clair">
+    <svg id="icone-soleil" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="4.6" fill="currentColor"/>
+      <path d="M12 1.6v3.1M12 19.3v3.1M1.6 12h3.1M19.3 12h3.1M4.7 4.7l2.2 2.2M17.1 17.1l2.2 2.2M19.3 4.7l-2.2 2.2M6.9 17.1l-2.2 2.2"
+            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <svg id="icone-lune" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" focusable="false" hidden>
+      <path d="M20.5 15.2A9 9 0 0 1 8.8 3.5a9 9 0 1 0 11.7 11.7Z" fill="currentColor"/>
+    </svg>
+  </button>
+
+  <!-- Accès au réglage : discret, mais jamais sous 24 × 24 px. -->
+  <button type="button" class="btn-entete" id="btn-reglage" aria-label="Régler les durées">
+    <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" focusable="false">
+      <!-- Des curseurs de réglage, pas une roue dentée : à côté du soleil du
+           bouton de thème, une roue dentée se confond avec lui à cette taille. -->
+      <path d="M3.4 7.5h8.2M16.8 7.5h3.8M3.4 16.5h3.8M12.4 16.5h8.2"
+            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="14.2" cy="7.5" r="2.6" fill="currentColor"/>
+      <circle cx="9.8" cy="16.5" r="2.6" fill="currentColor"/>
+    </svg>
+  </button>
+</header>
+
+<main>
+
+  <!-- ===== Écran d'accueil : les durées préparées =====
+       Trois à six grands boutons, un pictogramme et une durée chacun.
+       Leur ordre est celui du réglage et ne change jamais : pas de tri par
+       fréquence d'usage, le geste doit être le même à chaque fois. -->
+  <section class="ecran" id="ecran-accueil">
+    <div class="durees" id="durees"></div>
+
+    <!-- Premier démarrage : rien n'est encore réglé. -->
+    <div class="vide" id="accueil-vide" hidden>
+      <h2>Aucune durée réglée</h2>
+      <p>
+        On prépare une fois pour toutes trois à six durées, chacune avec son
+        pictogramme : ce qui vient après l'attente. Ensuite, il suffit
+        d'appuyer dessus.
+      </p>
+      <button type="button" class="btn-principal" id="btn-regler-vide">Régler les durées</button>
+    </div>
+
+    <footer class="appfoot" id="appfoot">
+      <p>
+        <strong>Time'On</strong> — minuteur visuel libre d'accès. Rien à
+        installer, aucun compte, aucune donnée qui sort de l'appareil.
+      </p>
+      <p>
+        Pictogrammes : Sergio Palao pour
+        <a href="https://arasaac.org" rel="noopener">ARASAAC</a>,
+        gouvernement d'Aragon, licence CC BY-NC-SA.
+      </p>
+      <p>
+        Conçu par Julien, éducateur spécialisé — développé avec l'assistance de
+        Claude (Anthropic).
+      </p>
+    </footer>
+  </section>
+
+  <!-- ===== Écran du minuteur =====
+       Le même écran sert à la marche et à la fin : le cadran ne change ni de
+       place ni de taille au moment où le temps s'épuise, donc le repère tient
+       jusqu'au bout. L'état est porté par data-etat. -->
+  <section class="ecran" id="ecran-minuteur" data-etat="marche" hidden>
+    <div class="cadran-zone">
+      <!-- role="timer" sans annonce intermédiaire : un lecteur d'écran qui
+           récite le décompte seconde par seconde rend la page inutilisable.
+           Le départ et la fin sont annoncés une fois, par #annonce. -->
+      <div class="cadran" id="cadran" role="timer" aria-live="off" aria-label="Minuteur">
+        <div class="cadran-centre">
+          <img id="cadran-image" alt="" hidden>
+          <span class="sans-picto" id="cadran-sans-picto" hidden></span>
+        </div>
+      </div>
+      <p class="cadran-mot" id="cadran-mot"></p>
+      <!-- Le décompte en chiffres : facultatif, décoché par défaut, et placé
+           sous le disque — jamais dedans. Le centre du cadran appartient au
+           pictogramme, c'est la raison d'être de l'application.
+           aria-hidden parce qu'un lecteur d'écran qui récite les secondes
+           rend la page inutilisable : l'annonce se fait au départ et à la
+           fin, par #annonce, et nulle part ailleurs. -->
+      <p class="cadran-chiffres" id="cadran-chiffres" aria-hidden="true" hidden></p>
+      <p class="cadran-fini" id="cadran-fini" hidden>fini</p>
+    </div>
+
+    <!-- Un seul bouton, loin du disque pour ne pas être touché par accident
+         en regardant le temps s'écouler. -->
+    <div class="bas">
+      <button type="button" class="btn-principal" id="btn-arret">Arrêter</button>
+      <button type="button" class="btn-principal" id="btn-retour" hidden>Retour</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- Annonces pour les lecteurs d'écran : au départ et à la fin, rien entre
+     les deux. -->
+<p class="pour-lecteur" id="annonce" role="status" aria-live="polite"></p>
+
+<!-- ===== Réglage des durées ===== -->
+<dialog class="panneau" id="reglage" aria-label="Régler les durées">
+  <div class="panneau-corps">
+    <h2>Les durées</h2>
+    <p class="aide">
+      Trois à six durées, réglées une fois pour toutes. Pour chacune : le
+      pictogramme de ce qui vient après, un mot, la durée, et le signal de fin.
+    </p>
+
+    <div id="reglage-lignes"></div>
+
+    <p class="note" id="reglage-note" hidden></p>
+
+    <!-- Un réglage global, et non un réglage par durée : savoir lire des
+         chiffres est une propriété de la personne, pas de l'activité. -->
+    <div class="affichage">
+      <label class="interrupteur">
+        <input type="checkbox" id="opt-chiffres">
+        <span>Afficher aussi le temps en chiffres</span>
+      </label>
+      <p class="aide">
+        Sous le disque et sous le mot, jamais dans le cadran : le centre reste
+        au pictogramme. Décoché, le disque est la seule indication.
+      </p>
+    </div>
+
+    <div class="panneau-pied">
+      <button type="button" class="btn" id="btn-ajouter">Ajouter une durée</button>
+      <button type="button" class="btn pousse" id="btn-fermer-reglage">Fermer</button>
+    </div>
+
+    <p class="note">
+      Le pictogramme est enregistré sur l'appareil au moment du réglage : le
+      réglage a besoin d'Internet, le minuteur en marche n'en a pas besoin.
+    </p>
+  </div>
+</dialog>
+
+<!-- ===== Choix d'un pictogramme ===== -->
+<dialog class="panneau" id="choix-picto" aria-label="Choisir un pictogramme">
+  <div class="panneau-corps">
+    <h2>Choisir un pictogramme</h2>
+    <p class="aide">Un mot, et la banque ARASAAC propose ses pictogrammes.</p>
+
+    <form class="recherche" id="form-recherche">
+      <label class="pour-lecteur" for="mot-recherche">Mot à chercher</label>
+      <input id="mot-recherche" type="search" autocomplete="off"
+             placeholder="Par exemple : récréation, repas, jeu">
+      <button type="submit" class="btn">Chercher</button>
+    </form>
+
+    <p class="etat-recherche" id="etat-recherche"></p>
+    <div class="resultats" id="resultats"></div>
+
+    <div class="panneau-pied">
+      <button type="button" class="btn pousse" id="btn-fermer-picto">Fermer</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="js/arasaac.js?v=1"></script>
+<script src="js/memoire.js?v=1"></script>
+<script src="js/signal.js?v=1"></script>
+<script src="js/minuteur.js?v=1"></script>
+<script src="js/reglage.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+</body>
+</html>
