@@ -208,9 +208,17 @@
     );
 
     Reglage.brancher();
+    /* Le seul chemin par lequel l'accueil se remet à jour : on relit tout
+       depuis la mémoire, thème compris. « Tout effacer » retire aussi le
+       thème, et sans cette relecture l'écran garderait un réglage qui
+       n'existe plus. */
     Reglage.quand(function () {
       durees = Memoire.durees();
       avecChiffres = Memoire.lire('chiffres', '0') === '1';
+      var t = Memoire.lire('theme', '');
+      if (t === 'clair' || t === 'sombre') document.documentElement.dataset.theme = t;
+      else delete document.documentElement.dataset.theme;
+      majBoutonTheme();
       dessinerAccueil();
     });
 

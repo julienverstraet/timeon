@@ -13,7 +13,7 @@
   var API = 'https://api.arasaac.org/v1';
   var STATIC = 'https://static.arasaac.org/pictograms';
   var LANG = 'fr';
-  var MAX_RESULTS = 48;
+  var MAX_RESULTS = 24;
 
   /* 300 px : la plus petite taille publiée par ARASAAC. C'est largement
      assez pour la tuile centrale du cadran, et c'est ce qui permet de tenir

@@ -97,6 +97,22 @@
 
   function effacerEnCours() { oublier('encours'); }
 
+  /* ---- Tout retirer de cet appareil ----
+     Puisque rien n'est ailleurs, l'effacement doit être complet et visible :
+     on balaie toutes les clés « timeon. », et pas seulement celles qu'on
+     pense avoir écrites. Une clé oubliée ici, c'est une donnée qui survit à
+     un effacement annoncé comme total. */
+  function toutOublier() {
+    try {
+      var aRetirer = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var cle = localStorage.key(i);
+        if (cle && cle.indexOf(PREFIXE) === 0) aRetirer.push(cle);
+      }
+      aRetirer.forEach(function (c) { localStorage.removeItem(c); });
+    } catch (e) {}
+  }
+
   global.Memoire = {
     lire: lire,
     ecrire: ecrire,
@@ -107,6 +123,7 @@
     enCours: enCours,
     noterEnCours: noterEnCours,
     effacerEnCours: effacerEnCours,
+    toutOublier: toutOublier,
     MIN_DUREES: MIN_DUREES,
     MAX_DUREES: MAX_DUREES
   };

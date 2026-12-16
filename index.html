@@ -17,7 +17,7 @@
      Même numéro sur la feuille de style et sur tous les scripts, en bas de
      page : à incrémenter partout d'un coup à chaque mise en ligne, comme
      dans Pictool et Com'On. -->
-<link rel="stylesheet" href="css/app.css?v=1">
+<link rel="stylesheet" href="css/app.css?v=2">
 </head>
 <body data-ecran="accueil">
 
@@ -194,6 +194,27 @@
       <button type="button" class="btn pousse" id="btn-fermer-reglage">Fermer</button>
     </div>
 
+    <!-- Tout effacer : ici, dans le réglage, et jamais sur l'accueil.
+         C'est le pendant honnête de « tout reste sur l'appareil » — sur un
+         appareil partagé, on doit pouvoir tout retirer soi-même.
+         En deux temps, parce qu'un réglage perdu ne se rattrape pas : il n'y
+         a ni compte ni sauvegarde ailleurs, et c'est voulu. -->
+    <div class="effacer">
+      <button type="button" class="btn btn-retirer" id="btn-effacer">Tout effacer</button>
+
+      <div id="effacer-confirme" hidden>
+        <p class="note">
+          Les durées, les pictogrammes enregistrés, le thème et l'option
+          d'affichage seront retirés de cet appareil. C'est sans retour : rien
+          n'est sauvegardé ailleurs.
+        </p>
+        <div class="effacer-actions">
+          <button type="button" class="btn" id="btn-effacer-non">Annuler</button>
+          <button type="button" class="btn btn-retirer" id="btn-effacer-oui">Oui, tout effacer</button>
+        </div>
+      </div>
+    </div>
+
     <p class="note">
       Le pictogramme est enregistré sur l'appareil au moment du réglage : le
       réglage a besoin d'Internet, le minuteur en marche n'en a pas besoin.
@@ -223,11 +244,11 @@
   </div>
 </dialog>
 
-<script src="js/arasaac.js?v=1"></script>
-<script src="js/memoire.js?v=1"></script>
-<script src="js/signal.js?v=1"></script>
-<script src="js/minuteur.js?v=1"></script>
-<script src="js/reglage.js?v=1"></script>
-<script src="js/app.js?v=1"></script>
+<script src="js/arasaac.js?v=2"></script>
+<script src="js/memoire.js?v=2"></script>
+<script src="js/signal.js?v=2"></script>
+<script src="js/minuteur.js?v=2"></script>
+<script src="js/reglage.js?v=2"></script>
+<script src="js/app.js?v=2"></script>
 </body>
 </html>

@@ -279,19 +279,34 @@
       etat.textContent = 'Aucun pictogramme pour « ' + mot +' ». Essayez un autre mot.';
       return;
     }
-    etat.textContent = res.length + (res.length > 1 ? ' pictogrammes' : ' pictogramme') + ' — appuyez sur celui qui convient.';
     res.forEach(function (p) {
       var b = document.createElement('button');
       b.type = 'button';
       b.setAttribute('aria-label', p.keyword || ('pictogramme ' + p.id));
       var img = document.createElement('img');
-      img.src = Arasaac.thumbUrl(p.id);
       img.alt = '';
-      img.loading = 'lazy';
+      /* La recherche renvoie parfois un pictogramme dont l'image n'est pas
+         servie — Pictool rencontre le même cas. Plutôt que de laisser une
+         case blanche dans la grille, on retire le candidat dès qu'on sait
+         qu'il ne s'affichera pas.
+         Les vignettes sont chargées tout de suite et non en différé : en
+         différé, une case blanche ne disparaîtrait qu'au moment où on la
+         fait défiler, et la grille bougerait sous les doigts. C'est aussi la
+         raison pour laquelle on en demande deux douzaines et pas soixante. */
+      img.addEventListener('error', function () { b.remove(); direCombien(); });
+      img.src = Arasaac.thumbUrl(p.id);
       b.appendChild(img);
       b.addEventListener('click', function () { prendre(p, b); });
       hote.appendChild(b);
     });
+    direCombien();
+  }
+
+  function direCombien() {
+    var n = $('resultats').children.length;
+    $('etat-recherche').textContent = n
+      ? n + (n > 1 ? ' pictogrammes' : ' pictogramme') + ' — appuyez sur celui qui convient.'
+      : 'Aucun pictogramme utilisable pour ce mot. Essayez un autre mot.';
   }
 
   async function prendre(p, bouton) {
@@ -316,6 +331,14 @@
     rendre();
     $('opt-chiffres').checked = Memoire.lire('chiffres', '0') === '1';
     $('reglage').showModal();
+  }
+
+  /* Referme la question de l'effacement, qu'on y ait répondu ou non. Appelée
+     aussi à la fermeture du panneau : rouvrir le réglage ne doit pas tomber
+     sur un « Oui, tout effacer » resté ouvert de la fois d'avant. */
+  function rangerEffacement() {
+    $('effacer-confirme').hidden = true;
+    $('btn-effacer').hidden = false;
   }
 
   function ajouter() {
@@ -352,9 +375,36 @@
       chercher($('mot-recherche').value);
     });
 
+    /* ---- Tout effacer, en deux temps ----
+       Le premier appui ne fait qu'ouvrir la question ; c'est le second qui
+       agit. Et c'est « Annuler » qui reçoit le focus, pas « Oui » : sur un
+       geste imprécis ou une tabulation réflexe, le choix sûr doit être celui
+       qu'on atteint sans le vouloir. */
+    $('btn-effacer').addEventListener('click', function () {
+      $('btn-effacer').hidden = true;
+      $('effacer-confirme').hidden = false;
+      $('btn-effacer-non').focus();
+    });
+
+    $('btn-effacer-non').addEventListener('click', rangerEffacement);
+
+    $('btn-effacer-oui').addEventListener('click', function () {
+      Memoire.toutOublier();
+      liste = [];
+      ajouter();
+      rendre();
+      $('opt-chiffres').checked = false;
+      rangerEffacement();
+      majNote('Tout a été retiré de cet appareil.');
+      surChangement([]);
+    });
+
     /* Fermer le réglage relit la mémoire : c'est elle qui fait foi, et cela
        garantit que l'accueil montre exactement ce qui est enregistré. */
-    $('reglage').addEventListener('close', function () { surChangement(Memoire.durees()); });
+    $('reglage').addEventListener('close', function () {
+      rangerEffacement();
+      surChangement(Memoire.durees());
+    });
   }
 
   global.Reglage = {

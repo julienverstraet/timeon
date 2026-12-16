@@ -648,3 +648,15 @@ dialog.panneau::backdrop { background: var(--voile); }
   .panneau-corps { padding: 14px 12px calc(var(--safe-bas) + 14px); }
   .ligne { padding: 10px; }
 }
+
+/* ---------- Tout effacer ----------
+   Séparé du reste par un filet : ce n'est pas un réglage de plus, c'est une
+   action sans retour. Les couleurs --retirer-* sont celles déjà utilisées
+   pour retirer une durée, donc le geste se reconnaît. */
+.effacer {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ui-bord);
+}
+.effacer .note { margin: 0 0 10px; color: var(--ui-texte-doux); }
+.effacer-actions { display: flex; flex-wrap: wrap; gap: 8px; }
