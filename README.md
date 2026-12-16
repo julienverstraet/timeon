@@ -25,8 +25,9 @@ pictogramme de ce qui vient après**.
 - **L'ordre des boutons ne change jamais.** Aucun tri par fréquence d'usage :
   le geste doit être le même à chaque fois.
 - **Le signal de fin se choisit** : silence et disque vide, son doux, ou
-  vibration. Une alarme sonore est une agression sensorielle pour une partie
-  des personnes concernées.
+  vibration là où l'appareil vibre — l'option est masquée ailleurs, plutôt
+  que de proposer un réglage sans effet. Une alarme sonore est une agression
+  sensorielle pour une partie des personnes concernées.
 - **Un décompte en chiffres, en option.** Décoché par défaut, et réglé une
   fois pour l'application entière — savoir lire des chiffres est une
   propriété de la personne, pas de l'activité. Il s'affiche **sous** le disque

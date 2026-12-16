@@ -10,11 +10,27 @@
   var ctx = null;
 
   function vibrationPossible() {
-    /* navigator.vibrate existe sur Android, pas sur iPhone. On détecte la
-       présence de l'API plutôt que de proposer un réglage sans effet.
-       (Un appareil sans vibreur l'ignorera de toute façon en silence : on
-       ne peut pas le savoir depuis la page.) */
-    return typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+    /* Deux conditions, et non une seule.
+
+       D'abord l'API : navigator.vibrate existe sur Android, pas sur iPhone.
+       Mais elle existe aussi sur un ordinateur de bureau, qui n'a pourtant
+       aucun vibreur — le navigateur l'expose et accepte l'appel sans que
+       rien ne se passe. S'en tenir à l'API laisserait donc sur PC un réglage
+       sans effet, c'est-à-dire exactement ce qu'on cherchait à éviter.
+
+       D'où la seconde : l'appareil doit être piloté au doigt. Un PC sans
+       écran tactile n'a aucun point de contact. Un portable tactile en a,
+       mais son pointeur principal reste la souris, donc « pointer: coarse »
+       y est faux. Restent les téléphones et les tablettes — ceux qui vibrent.
+
+       C'est une déduction, pas une certitude : le web ne sait pas dire s'il
+       y a un vibreur. Elle donne la bonne réponse sur tous les appareils
+       qu'on peut nommer, et dans le doute elle masque l'option plutôt que
+       d'en proposer une qui ne ferait rien. */
+    if (typeof navigator === 'undefined') return false;
+    if (typeof navigator.vibrate !== 'function') return false;
+    if (!(navigator.maxTouchPoints > 0)) return false;
+    return !!(global.matchMedia && global.matchMedia('(pointer: coarse)').matches);
   }
 
   /* À appeler sur le geste qui lance le minuteur, jamais à la fin.
