@@ -81,7 +81,7 @@
     return vide;
   }
 
-  function faireEtape(e, rang, estCourante) {
+  function faireEtape(e, rang, estCourante, tete) {
     var a = resoudre(e);
 
     var li = document.createElement('li');
@@ -92,12 +92,21 @@
        en cours », et un lecteur d'écran lit déjà l'ordre de la liste. */
     if (estCourante) li.setAttribute('aria-current', 'step');
 
-    if (rang !== 'suite') {
-      var etiquette = document.createElement('span');
-      etiquette.className = 'etape-rang';
-      etiquette.textContent = rang === 'maintenant' ? 'maintenant' : 'après';
-      li.appendChild(etiquette);
-    }
+    /* Les trois groupes sont nommés, et pas seulement dessinés plus ou moins
+       gros : « maintenant », « après », « ensuite ». Lus dans l'ordre, les
+       trois mots racontent l'enchaînement à eux seuls, pour qui ne se fie
+       pas à la taille des cases. */
+    var etiquette = document.createElement('span');
+    etiquette.className = 'etape-rang';
+    etiquette.textContent = rang === 'maintenant' ? 'maintenant'
+      : (rang === 'apres' ? 'après' : 'ensuite');
+    /* « ensuite » nomme le groupe, pas chaque case : seule la première de la
+       suite l'affiche. Les autres gardent l'étiquette, rendue invisible.
+       Elle tient alors la même place, donc les cases d'une rangée s'alignent
+       sans calcul de marge — et un lecteur d'écran ne la lit pas, puisque
+       visibility:hidden retire aussi du texte de l'arbre d'accessibilité. */
+    if (rang === 'suite' && !tete) etiquette.dataset.muet = 'oui';
+    li.appendChild(etiquette);
 
     /* Seule l'étape courante est un bouton. Les suivantes se voient et se
        lisent, mais ne se touchent pas : on ne saute pas une case parce qu'un
@@ -155,7 +164,7 @@
 
     r.forEach(function (e, i) {
       var rang = i === 0 ? 'maintenant' : (i === 1 ? 'apres' : 'suite');
-      hote.appendChild(faireEtape(e, rang, i === 0));
+      hote.appendChild(faireEtape(e, rang, i === 0, i === 2));
     });
   }
 
@@ -365,6 +374,7 @@
     courante: courante,
     avancer: avancer,
     marquerFait: marquerFait,
+    annoncer: annoncer,
     quand: function (lancer, rapport) {
       surLancer = lancer;
       surRapport = rapport;

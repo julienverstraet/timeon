@@ -17,7 +17,7 @@
      Même numéro sur la feuille de style et sur tous les scripts, en bas de
      page : à incrémenter partout d'un coup à chaque mise en ligne, comme
      dans Pictool et Com'On. -->
-<link rel="stylesheet" href="css/app.css?v=4">
+<link rel="stylesheet" href="css/app.css?v=5">
 </head>
 <body data-ecran="accueil">
 
@@ -38,6 +38,11 @@
   </symbol>
   <symbol id="i-retour" viewBox="0 0 24 24">
     <path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <!-- La flèche de « Suivant », miroir exacte de celle du retour : les deux
+       gestes sont opposés, et l'icône doit le dire avant qu'on ait lu. -->
+  <symbol id="i-suivant" viewBox="0 0 24 24">
+    <path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
   </symbol>
   <symbol id="i-ajouter" viewBox="0 0 24 24">
     <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
@@ -268,7 +273,10 @@
          en regardant le temps s'écouler. -->
     <div class="bas">
       <button type="button" class="btn-principal" id="btn-arret"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arret"></use></svg>Arrêter</button>
-      <button type="button" class="btn-principal" id="btn-retour" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-retour"></use></svg>Retour</button>
+      <!-- Ce bouton change de nom selon d'où l'on vient : « Retour » depuis
+           l'accueil, « Suivant » quand la journée a encore une étape après
+           celle-ci. Le nom et l'icône sont donc posés par app.js, pas ici. -->
+      <button type="button" class="btn-principal" id="btn-retour" hidden><svg class="ico" aria-hidden="true" focusable="false"><use id="btn-retour-icone" href="#i-retour"></use></svg><span id="btn-retour-mot">Retour</span></button>
     </div>
   </section>
 
@@ -406,12 +414,12 @@
   </div>
 </dialog>
 
-<script src="js/arasaac.js?v=4"></script>
-<script src="js/memoire.js?v=4"></script>
-<script src="js/signal.js?v=4"></script>
-<script src="js/minuteur.js?v=4"></script>
-<script src="js/reglage.js?v=4"></script>
-<script src="js/journee.js?v=4"></script>
-<script src="js/app.js?v=4"></script>
+<script src="js/arasaac.js?v=5"></script>
+<script src="js/memoire.js?v=5"></script>
+<script src="js/signal.js?v=5"></script>
+<script src="js/minuteur.js?v=5"></script>
+<script src="js/reglage.js?v=5"></script>
+<script src="js/journee.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
 </body>
 </html>

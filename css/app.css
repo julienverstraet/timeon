@@ -27,6 +27,7 @@
   --fini-texte:   #8A7BF0;   /* le mot « fini »    */
   --etape-bord:   #8A7BF0;   /* le contour de « maintenant » */
   --etape-texte:  #9B8DF3;   /* le mot « maintenant » : plus clair, voir ci-dessous */
+  --etape-fond:   #3A3358;   /* la tuile de « maintenant »   */
   --marque-1:     #6B4FD0;
   --marque-2:     #52C6EA;
   --picto-fond:   #FFFFFF;   /* la tuile sous le pictogramme, dans les deux thèmes */
@@ -85,6 +86,7 @@
     --fini-texte:          #5B3FC4;
     --etape-bord:          #5B3FC4;
     --etape-texte:         #5B3FC4;
+    --etape-fond:          #E8E3FC;
     --ui-texte:            #16202B;
     --ui-texte-doux:       #51637A;
     --ui-texte-faible:     #64788E;
@@ -110,6 +112,7 @@
   --fini-texte:          #5B3FC4;
   --etape-bord:          #5B3FC4;
   --etape-texte:         #5B3FC4;
+  --etape-fond:          #E8E3FC;
   --ui-texte:            #16202B;
   --ui-texte-doux:       #51637A;
   --ui-texte-faible:     #64788E;
@@ -737,21 +740,48 @@ dialog.panneau::backdrop { background: var(--voile); }
    elle est la première, la plus grande, elle porte le mot « maintenant », et
    c'est la seule qu'on puisse toucher. */
 
+/* Une grille, et non un simple retour à la ligne.
+
+   Relevé à l'écran : en flex, « maintenant » et « après » mangeaient la
+   première rangée, et la suite débordait d'une case — une tuile esseulée en
+   dessous, à gauche, qu'on lisait comme un nouveau départ. Or c'est
+   exactement l'enchaînement que cet écran doit rendre lisible.
+
+   En grille, les deux étapes de premier plan occupent la rangée entière :
+   la suite commence donc toujours à la ligne, et ses cases tombent dans des
+   colonnes, rangée après rangée. Le nombre de colonnes est fixé par palier
+   plutôt que calculé : avec auto-fill, il varie d'une largeur à l'autre et
+   les portées de trois colonnes retombent n'importe où. */
 .etapes {
   list-style: none;
   margin: 0 auto;
   padding: 0;
   max-width: 760px;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
   gap: var(--gap);
-  align-items: flex-start;
+  align-items: start;
 }
 
 .etape { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.etape[data-rang="maintenant"] { flex: 1 1 260px; }
-.etape[data-rang="apres"]      { flex: 1 1 200px; }
-.etape[data-rang="suite"]      { flex: 0 0 auto; }
+.etape[data-rang="maintenant"] { grid-column: span 3; }
+.etape[data-rang="apres"]      { grid-column: span 3; }
+.etape[data-rang="suite"]      { grid-column: span 1; }
+
+/* Moins large, moins de colonnes — mais toujours la même règle : la
+   première rangée aux deux étapes de premier plan, la suite en dessous.
+   Sous 520 px, « maintenant » et « après » prennent chacun leur rangée :
+   côte à côte, ils seraient deux timbres-poste. */
+@media (max-width: 760px) {
+  .etapes { grid-template-columns: repeat(4, 1fr); }
+  .etape[data-rang="maintenant"] { grid-column: span 2; }
+  .etape[data-rang="apres"]      { grid-column: span 2; }
+}
+@media (max-width: 520px) {
+  .etapes { grid-template-columns: repeat(3, 1fr); }
+  .etape[data-rang="maintenant"] { grid-column: span 3; }
+  .etape[data-rang="apres"]      { grid-column: span 3; }
+}
 
 /* Le rang est écrit, pas seulement suggéré par la taille.
 
@@ -792,7 +822,7 @@ dialog.panneau::backdrop { background: var(--voile); }
 }
 /* Seule l'étape courante est un bouton : on ne saute pas une case par
    mégarde, et l'ordre ne se contourne pas d'un doigt qui dérape. */
-button.etape-tuile { cursor: pointer; border-width: 3px; border-color: var(--etape-bord); }
+button.etape-tuile { cursor: pointer; }
 button.etape-tuile:hover { border-color: var(--ui-bouton-bord-fort); }
 button.etape-tuile:active { transform: scale(0.98); }
 
@@ -816,24 +846,55 @@ button.etape-tuile:active { transform: scale(0.98); }
 .etape-mot { font-size: 17px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
 .etape-temps { font-size: 13px; font-weight: 600; color: var(--ui-texte-faible); }
 
-/* L'étape courante en grand : c'est elle qu'on regarde. */
-.etape[data-rang="maintenant"] .etape-tuile { min-height: 200px; }
-.etape[data-rang="maintenant"] .etape-picto { width: 124px; height: 124px; }
-.etape[data-rang="maintenant"] .etape-mot { font-size: 21px; }
+/* Trois degrés, et chacun se tient par plusieurs signes à la fois : le trait
+   du contour, son épaisseur, le fond, la taille du pictogramme, et le mot
+   qui nomme le groupe. Jamais la couleur seule — relevé à l'usage, la
+   hiérarchie d'avant reposait trop sur la seule taille, et l'enchaînement
+   se lisait mal.
 
-.etape[data-rang="apres"] .etape-tuile { min-height: 200px; }
+   1. maintenant — contour violet épais, fond teinté, le plus grand
+   2. après      — contour marqué mais neutre, fond de plateau, plus petit
+   3. ensuite    — contour discret, sans fond, nettement plus petit */
 
-/* La suite : présente, lisible, mais clairement en retrait — par la taille,
-   pas par un gris qui la rendrait illisible. */
-.etape[data-rang="suite"] .etape-tuile { width: 104px; padding: 8px 6px; background: none; }
+.etape[data-rang="maintenant"] .etape-tuile {
+  min-height: 216px;
+  border-width: 4px;
+  border-color: var(--etape-bord);
+  background: var(--etape-fond);
+}
+.etape[data-rang="maintenant"] .etape-picto { width: 132px; height: 132px; }
+.etape[data-rang="maintenant"] .etape-mot { font-size: 22px; }
+/* Sur le fond teinté, la nuance faible retombait sous les 4,5:1 demandés à
+   un texte. La nuance douce passe — et de toute façon, sur l'étape en cours,
+   tout doit être un peu plus présent. */
+.etape[data-rang="maintenant"] .etape-temps { color: var(--ui-texte-doux); }
+.etape[data-rang="maintenant"] .etape-rang { font-size: 14px; }
+
+/* Mesuré : --ui-bouton-bord-fort tombait à 2,96 sur le fond clair, juste
+   sous les 3:1 qu'un objet graphique doit tenir. La nuance de texte faible
+   y arrive à 4,08, et à 5,85 sur le fond sombre. C'est le niveau qu'on a
+   justement voulu rendre plus visible : il n'a pas le droit d'être le plus
+   pâle des trois. */
+.etape[data-rang="apres"] .etape-tuile {
+  min-height: 196px;
+  border-width: 3px;
+  border-color: var(--ui-texte-faible);
+}
+
+/* La suite : présente, lisible, mais clairement en retrait — par la taille
+   et par l'absence de fond, pas par un gris qui la rendrait illisible. */
+/* Sans fond, la case de la suite n'est plus tenue que par son trait : on lui
+   donne le contour fort, sans quoi elle flotte — 1,66 sur le fond clair, soit
+   à peu près invisible. En retrait, oui ; effacée, non. */
+.etape[data-rang="suite"] .etape-tuile { padding: 8px 6px; background: none; border-width: 2px; border-color: var(--ui-texte-faible); }
 .etape[data-rang="suite"] .etape-picto { width: 72px; height: 72px; }
 .etape[data-rang="suite"] .etape-mot { font-size: 13px; }
 .etape[data-rang="suite"] .etape-temps { display: none; }
-/* La suite ne porte pas d'étiquette — elle n'est ni « maintenant » ni
-   « après ». On lui rend la hauteur de celle qui manque, sinon ses tuiles
-   remontent et la rangée se désaligne. */
-.etape[data-rang="suite"] .etape-rang { display: none; }
-.etape[data-rang="suite"] { padding-top: 23px; }
+/* « ensuite » ne figure que sur la première case du groupe : il nomme le
+   groupe, pas chaque case. Les autres gardent l'étiquette, rendue invisible
+   — elle tient la même place, donc les cases s'alignent d'elles-mêmes, et un
+   lecteur d'écran ne la lit pas. */
+.etape-rang[data-muet="oui"] { visibility: hidden; }
 
 .journee-defaire { max-width: 760px; margin: 14px auto 0; }
 
@@ -935,14 +996,6 @@ button.etape-tuile:active { transform: scale(0.98); }
 @media (max-width: 430px) {
   .etape-vignette { grid-row: auto; justify-self: start; }
 
-  /* Mesuré, pas supposé : à 375 px, « après » (200 px) et la première tuile
-     de la suite (104 px) tiennent sur la même ligne, et la petite se
-     retrouve collée à la grande sans rien partager avec elle. Les deux
-     étapes de premier plan prennent donc toute la largeur, et la suite
-     forme sa propre rangée en dessous — ce qui est exactement ce que
-     l'écran raconte. */
-  .etape[data-rang="maintenant"],
-  .etape[data-rang="apres"] { flex-basis: 100%; }
 }
 
 /* ---------- « Sans minuteur », dans le réglage ----------

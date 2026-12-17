@@ -129,6 +129,11 @@
     etat = { duree: duree, debut: debut, fin: fin };
     Memoire.noterEnCours(duree.id, debut, fin, depuis);
     Signal.preparer(duree.signal === 'son');
+    /* Une fin précédente a pu programmer le relâchement du verrou d'écran
+       dans cinq minutes. On l'annule : sans cela, enchaîner une étape sur la
+       suivante laisserait une minuterie qui éteindrait l'écran en plein
+       milieu de ce minuteur-ci. */
+    if (relache) { clearTimeout(relache); relache = null; }
     prendreVerrou();
     demarrerHorloge();
   }
