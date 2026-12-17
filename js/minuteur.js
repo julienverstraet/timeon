@@ -120,11 +120,14 @@
 
   /* Appelé depuis le geste de la personne : c'est le seul moment où l'on peut
      obtenir le verrou d'écran et réveiller le son. */
-  function lancer(duree) {
+  /* « depuis » dit d'où l'on vient — l'accueil ou la journée — et rien de
+     plus. Il est noté avec les horodatages pour qu'un rechargement en plein
+     minuteur ne fasse pas perdre le chemin du retour. */
+  function lancer(duree, depuis) {
     var debut = Date.now();
     var fin = debut + duree.ms;
     etat = { duree: duree, debut: debut, fin: fin };
-    Memoire.noterEnCours(duree.id, debut, fin);
+    Memoire.noterEnCours(duree.id, debut, fin, depuis);
     Signal.preparer(duree.signal === 'son');
     prendreVerrou();
     demarrerHorloge();

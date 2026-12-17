@@ -25,6 +25,8 @@
   --cadran:       #8A7BF0;   /* le temps qui reste */
   --cadran-vide:  #22303F;   /* le temps écoulé    */
   --fini-texte:   #8A7BF0;   /* le mot « fini »    */
+  --etape-bord:   #8A7BF0;   /* le contour de « maintenant » */
+  --etape-texte:  #9B8DF3;   /* le mot « maintenant » : plus clair, voir ci-dessous */
   --marque-1:     #6B4FD0;
   --marque-2:     #52C6EA;
   --picto-fond:   #FFFFFF;   /* la tuile sous le pictogramme, dans les deux thèmes */
@@ -81,6 +83,8 @@
     --plateau:             #FFFFFF;
     --cadran-vide:         #FFFFFF;
     --fini-texte:          #5B3FC4;
+    --etape-bord:          #5B3FC4;
+    --etape-texte:         #5B3FC4;
     --ui-texte:            #16202B;
     --ui-texte-doux:       #51637A;
     --ui-texte-faible:     #64788E;
@@ -104,6 +108,8 @@
   --plateau:             #FFFFFF;
   --cadran-vide:         #FFFFFF;
   --fini-texte:          #5B3FC4;
+  --etape-bord:          #5B3FC4;
+  --etape-texte:         #5B3FC4;
   --ui-texte:            #16202B;
   --ui-texte-doux:       #51637A;
   --ui-texte-faible:     #64788E;
@@ -685,3 +691,279 @@ dialog.panneau::backdrop { background: var(--voile); }
 /* Les tuiles de pictogramme posent l'image au-dessus du mot, parce qu'elles
    sont carrées et que la place est en hauteur. */
 .ligne-picto .ico { width: 26px; height: 26px; margin-bottom: 6px; }
+
+/* ---------- L'entrée de la journée, sur l'accueil ----------
+   Une bande en tête, et seulement si la séquence est allumée. Elle dit aussi
+   où l'on en est, pour que l'information soit là avant même d'ouvrir
+   l'écran. */
+
+.acces-journee { max-width: 760px; margin: 0 auto 14px; }
+
+.btn-journee {
+  width: 100%;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 3px solid var(--etape-bord);
+  border-radius: var(--rayon);
+  background: var(--plateau);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-journee:hover { border-color: var(--ui-bouton-bord-fort); }
+.btn-journee:active { transform: scale(0.99); }
+.btn-journee .ico { width: 26px; height: 26px; }
+.btn-journee-nom { font-size: 18px; font-weight: 700; flex: none; }
+/* Le nom de l'étape en cours, à droite : il peut être long, il se tronque
+   plutôt que de pousser le reste du bouton hors de l'écran. */
+.btn-journee-suite {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ui-texte-faible);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* ---------- Écran de la journée ----------
+   « Maintenant » et « après » au premier plan, le reste visible mais plus
+   discret. Ce qui distingue l'étape courante n'est jamais la seule couleur :
+   elle est la première, la plus grande, elle porte le mot « maintenant », et
+   c'est la seule qu'on puisse toucher. */
+
+.etapes {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 760px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+  align-items: flex-start;
+}
+
+.etape { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.etape[data-rang="maintenant"] { flex: 1 1 260px; }
+.etape[data-rang="apres"]      { flex: 1 1 200px; }
+.etape[data-rang="suite"]      { flex: 0 0 auto; }
+
+/* Le rang est écrit, pas seulement suggéré par la taille.
+
+   La nuance douce et non la faible : ces deux mots sont posés à même le fond
+   de la page, et non sur une tuile. Mesuré en thème clair, --ui-texte-faible
+   y tombait à 4,04 quand un texte de 13 px en demande 4,5. Sur une tuile,
+   la même couleur passe — c'est le fond qui change, pas le texte. */
+.etape-rang {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  padding-left: 4px;
+  color: var(--ui-texte-doux);
+}
+/* Mesuré, pas supposé : le violet du contour tient largement les 3:1 exigés
+   d'un objet graphique, mais le mot « maintenant » est un texte de 13 px, et
+   un texte demande 4,5:1. Sur le fond sombre il tombait à 4,44 — à côté. Le
+   mot prend donc un violet un peu plus clair que le trait, de la même
+   famille, et le contour garde le sien. */
+.etape[data-rang="maintenant"] .etape-rang { color: var(--etape-texte); }
+
+.etape-tuile {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 10px;
+  border: 2px solid var(--ui-bouton-bord);
+  border-radius: var(--rayon);
+  background: var(--plateau);
+  text-align: center;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Seule l'étape courante est un bouton : on ne saute pas une case par
+   mégarde, et l'ordre ne se contourne pas d'un doigt qui dérape. */
+button.etape-tuile { cursor: pointer; border-width: 3px; border-color: var(--etape-bord); }
+button.etape-tuile:hover { border-color: var(--ui-bouton-bord-fort); }
+button.etape-tuile:active { transform: scale(0.98); }
+
+.etape-picto {
+  width: var(--case-min);
+  height: var(--case-min);
+  border-radius: 10px;
+  background: var(--picto-fond);
+  object-fit: contain;
+  padding: 4px;
+  flex: none;
+}
+.etape-picto[data-vide="oui"] {
+  display: grid;
+  place-items: center;
+  color: var(--sur-picto);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px;
+}
+.etape-mot { font-size: 17px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.etape-temps { font-size: 13px; font-weight: 600; color: var(--ui-texte-faible); }
+
+/* L'étape courante en grand : c'est elle qu'on regarde. */
+.etape[data-rang="maintenant"] .etape-tuile { min-height: 200px; }
+.etape[data-rang="maintenant"] .etape-picto { width: 124px; height: 124px; }
+.etape[data-rang="maintenant"] .etape-mot { font-size: 21px; }
+
+.etape[data-rang="apres"] .etape-tuile { min-height: 200px; }
+
+/* La suite : présente, lisible, mais clairement en retrait — par la taille,
+   pas par un gris qui la rendrait illisible. */
+.etape[data-rang="suite"] .etape-tuile { width: 104px; padding: 8px 6px; background: none; }
+.etape[data-rang="suite"] .etape-picto { width: 72px; height: 72px; }
+.etape[data-rang="suite"] .etape-mot { font-size: 13px; }
+.etape[data-rang="suite"] .etape-temps { display: none; }
+/* La suite ne porte pas d'étiquette — elle n'est ni « maintenant » ni
+   « après ». On lui rend la hauteur de celle qui manque, sinon ses tuiles
+   remontent et la rangée se désaligne. */
+.etape[data-rang="suite"] .etape-rang { display: none; }
+.etape[data-rang="suite"] { padding-top: 23px; }
+
+.journee-defaire { max-width: 760px; margin: 14px auto 0; }
+
+/* Même traitement que le « fini » du cadran : le mot, et rien autour. */
+.journee-fini {
+  margin: 6vh 0 0;
+  text-align: center;
+  font-size: clamp(40px, 13vw, 76px);
+  font-weight: 800;
+  letter-spacing: .01em;
+  color: var(--fini-texte);
+}
+
+.bas-journee {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+/* ---------- Composer la journée ----------
+   Les étapes réutilisent la même ligne que les durées : mêmes repères,
+   mêmes boutons Monter / Descendre, et rien de neuf à apprendre. */
+
+.etape-vignette {
+  grid-row: span 2;
+  width: 84px; height: 84px;
+  display: grid; place-items: center;
+  border: 2px solid var(--ui-bord);
+  border-radius: 10px;
+  background: var(--picto-fond);
+  color: var(--sur-picto);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  overflow: hidden;
+}
+.etape-vignette img { width: 100%; height: 100%; object-fit: contain; padding: 3px; }
+
+.etape-nom { font-size: 17px; font-weight: 700; align-self: center; overflow-wrap: anywhere; }
+.etape-nom small {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ui-texte-faible);
+}
+
+.composer-titre {
+  margin: 18px 0 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ui-bord);
+  font-size: 16px;
+}
+
+.palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+}
+.palette button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 6px;
+  border: 2px solid var(--ui-bouton-bord);
+  border-radius: 10px;
+  background: var(--ui-bouton);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.palette button:hover { border-color: var(--ui-bouton-bord-fort); }
+.palette button:active { transform: scale(0.97); }
+.palette img {
+  width: 64px; height: 64px;
+  border-radius: 8px;
+  background: var(--picto-fond);
+  object-fit: contain;
+  padding: 3px;
+}
+.palette .sans-image {
+  width: 64px; height: 64px;
+  display: grid; place-items: center;
+  border-radius: 8px;
+  background: var(--picto-fond);
+  color: var(--sur-picto);
+  font-size: 11px;
+  padding: 4px;
+}
+
+/* À 430 px, la vignette du composeur passe sur sa propre ligne, comme le
+   pictogramme du réglage juste au-dessus. */
+@media (max-width: 430px) {
+  .etape-vignette { grid-row: auto; justify-self: start; }
+
+  /* Mesuré, pas supposé : à 375 px, « après » (200 px) et la première tuile
+     de la suite (104 px) tiennent sur la même ligne, et la petite se
+     retrouve collée à la grande sans rien partager avec elle. Les deux
+     étapes de premier plan prennent donc toute la largeur, et la suite
+     forme sa propre rangée en dessous — ce qui est exactement ce que
+     l'écran raconte. */
+  .etape[data-rang="maintenant"],
+  .etape[data-rang="apres"] { flex-basis: 100%; }
+}
+
+/* ---------- « Sans minuteur », dans le réglage ----------
+   Une case à cocher posée au milieu de champs : en ligne, donc, et non en
+   colonne comme les autres. */
+.champ-sans {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.champ-sans input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  accent-color: var(--cadran);
+  cursor: pointer;
+}
+/* Un champ éteint garde sa place et reste lisible : on baisse le contraste
+   du libellé, pas celui de ce qu'il contient — le navigateur grise déjà la
+   commande elle-même. */
+.champ[data-eteint="oui"] > span { color: var(--ui-texte-faible); }

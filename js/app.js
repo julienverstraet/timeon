@@ -1,16 +1,25 @@
 /* app.js — les écrans, et ce qui les relie.
 
-   Deux écrans seulement : les durées préparées, et le minuteur. La fin n'est
-   pas un troisième écran mais un état du second — ainsi le cadran ne change
-   ni de place ni de taille au moment où le temps s'épuise, et le repère tient
-   jusqu'au bout. */
+   Trois écrans : les durées préparées, la journée, et le minuteur. La fin
+   n'est pas un quatrième écran mais un état du minuteur — ainsi le cadran ne
+   change ni de place ni de taille au moment où le temps s'épuise, et le
+   repère tient jusqu'au bout.
+
+   La journée n'existe que si elle a été allumée dans le réglage. Éteinte,
+   l'accueil est au millimètre celui d'avant : quelqu'un qui ne veut qu'un
+   minuteur ne doit rien voir de neuf. */
 (function (global) {
   'use strict';
 
   function $(id) { return document.getElementById(id); }
 
-  var durees = [];
+  var durees = [];            // celles que l'accueil montre, voir Memoire.minuteurs()
   var avecChiffres = false;   // décompte numérique : option, décochée par défaut
+
+  /* D'où le minuteur en cours a été lancé, pour savoir où revenir ensuite :
+     « accueil » ou « journee ». Relu depuis la mémoire après un rechargement,
+     sinon le retour ramènerait toujours à l'accueil. */
+  var origine = 'accueil';
 
   /* ============ Thème clair / sombre ============
      Par défaut on suit le réglage de l'appareil. Dès que la personne appuie
@@ -102,7 +111,26 @@
   function montrerEcran(nom) {
     document.body.dataset.ecran = nom;
     $('ecran-accueil').hidden = nom !== 'accueil';
+    $('ecran-journee').hidden = nom !== 'journee';
     $('ecran-minuteur').hidden = nom !== 'minuteur';
+  }
+
+  /* La bande d'accès à la journée, en tête de l'accueil. Elle dit aussi où
+     l'on en est : savoir que c'est le repas qui vient ne doit pas coûter un
+     changement d'écran. Masquée entièrement si la journée est éteinte. */
+  function majAccesJournee() {
+    var allumee = Journee.active();
+    $('acces-journee').hidden = !allumee;
+    if (!allumee) return;
+
+    var c = Journee.courante();
+    var suite;
+    if (!Memoire.journee().length) suite = 'à composer';
+    else if (!c) suite = 'fini';
+    else suite = 'maintenant : ' + (c.activite.mot || 'étape sans nom');
+
+    $('btn-journee-suite').textContent = suite;
+    $('btn-journee').setAttribute('aria-label', 'La journée — ' + suite);
   }
 
   function preparerCadran(d) {
@@ -148,22 +176,40 @@
        repartirait du début du document. */
     if (document.activeElement === document.body) $('btn-retour').focus();
     annoncer('Fini' + (d.mot ? ' : ' + d.mot : '') + '.');
+
+    /* Le temps est allé jusqu'au bout : l'étape de la journée est faite.
+       Marquée ici, et non au retour, pour qu'elle le reste même si personne
+       ne revient sur l'écran. Un minuteur arrêté en cours de route, lui, ne
+       marque rien : l'activité n'a pas eu lieu. */
+    if (origine === 'journee') Journee.marquerFait(d.id);
   }
 
-  function lancer(d) {
+  function lancer(d, depuis) {
+    origine = depuis === 'journee' ? 'journee' : 'accueil';
     etatMarche(d);
     $('cadran').style.setProperty('--reste', 1);
-    Minuteur.lancer(d);
+    Minuteur.lancer(d, origine);
     annoncer('Minuteur lancé' + (d.mot ? ' : ' + d.mot : '')
       + ', ' + Minuteur.texte(d.ms) + '.');
   }
 
-  function retourAccueil() {
+  /* Revenir d'où l'on venait, et non toujours à l'accueil : lancé depuis la
+     journée, le minuteur y ramène, sans quoi il faudrait refaire le chemin à
+     chaque étape — c'est précisément la friction que la fusion évite. */
+  function revenir() {
     Minuteur.arreter();
     Minuteur.rendreVerrou();
     $('ecran-minuteur').dataset.etat = 'marche';
     $('cadran-fini').hidden = true;
-    montrerEcran('accueil');
+
+    if (origine === 'journee' && Journee.active()) {
+      Journee.rafraichir();
+      majAccesJournee();
+      montrerEcran('journee');
+    } else {
+      montrerEcran('accueil');
+    }
+    origine = 'accueil';
   }
 
   /* Une seule annonce au départ, une seule à la fin : un lecteur d'écran qui
@@ -178,12 +224,16 @@
     var ec = Memoire.enCours();
     if (!ec) return false;
 
-    var d = durees.filter(function (x) { return x.id === ec.id; })[0];
+    /* On cherche dans toute la bibliothèque, pas seulement dans ce que
+       l'accueil montre : la journée peut lancer une activité qui est au-delà
+       des six premières, et un rechargement ne doit pas la perdre. */
+    var d = Memoire.durees().filter(function (x) { return x.id === ec.id; })[0];
     /* Un horodatage déjà passé veut dire que l'attente s'est terminée pendant
        que la page était fermée. On ne rejoue pas une fin d'il y a une heure :
        on repart de l'accueil. */
-    if (!d || ec.fin <= Date.now()) { Memoire.effacerEnCours(); return false; }
+    if (!d || d.ms === null || ec.fin <= Date.now()) { Memoire.effacerEnCours(); return false; }
 
+    origine = ec.depuis === 'journee' ? 'journee' : 'accueil';
     etatMarche(d);
     Minuteur.reprendre(d, ec.debut, ec.fin);
     return true;
@@ -194,7 +244,7 @@
     if (theme === 'clair' || theme === 'sombre') document.documentElement.dataset.theme = theme;
     majBoutonTheme();
 
-    durees = Memoire.durees();
+    durees = Memoire.minuteurs();
     dessinerAccueil();
 
     avecChiffres = Memoire.lire('chiffres', '0') === '1';
@@ -213,13 +263,39 @@
        thème, et sans cette relecture l'écran garderait un réglage qui
        n'existe plus. */
     Reglage.quand(function () {
-      durees = Memoire.durees();
+      durees = Memoire.minuteurs();
       avecChiffres = Memoire.lire('chiffres', '0') === '1';
       var t = Memoire.lire('theme', '');
       if (t === 'clair' || t === 'sombre') document.documentElement.dataset.theme = t;
       else delete document.documentElement.dataset.theme;
       majBoutonTheme();
       dessinerAccueil();
+      Journee.rafraichir();
+      majAccesJournee();
+      /* La journée vient peut-être d'être éteinte pendant qu'on était dessus,
+         ou tout vient d'être effacé : on ne laisse personne sur un écran qui
+         n'existe plus. */
+      if (!Journee.active() && document.body.dataset.ecran === 'journee') montrerEcran('accueil');
+    });
+
+    /* La journée lance le minuteur de son étape courante, et c'est le même
+       écran de minuteur, inchangé. Le second rappel sert à tenir à jour la
+       bande de l'accueil quand la composition change. */
+    Journee.quand(
+      function (a) { lancer(a, 'journee'); },
+      majAccesJournee
+    );
+    Journee.brancher();
+    Journee.rafraichir();
+    majAccesJournee();
+
+    $('btn-journee').addEventListener('click', function () {
+      Journee.rafraichir();
+      montrerEcran('journee');
+    });
+    $('btn-journee-retour').addEventListener('click', function () {
+      majAccesJournee();
+      montrerEcran('accueil');
     });
 
     $('btn-theme').addEventListener('click', function () {
@@ -227,8 +303,8 @@
     });
     $('btn-reglage').addEventListener('click', function () { Reglage.ouvrir(); });
     $('btn-regler-vide').addEventListener('click', function () { Reglage.ouvrir(); });
-    $('btn-arret').addEventListener('click', retourAccueil);
-    $('btn-retour').addEventListener('click', retourAccueil);
+    $('btn-arret').addEventListener('click', revenir);
+    $('btn-retour').addEventListener('click', revenir);
 
     if (!reprendreSiBesoin()) montrerEcran('accueil');
   }

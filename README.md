@@ -1,7 +1,8 @@
 # Time'On
 
-Un minuteur visuel qui montre **combien de temps il reste** et **ce qui vient
-après**, sans rien à lire et sans rien à installer.
+Montrer le temps : **combien de temps il reste**, **ce qui vient après**, et —
+si on l'allume — **dans quel ordre se suit la journée**. Sans rien à lire,
+sans rien à installer.
 
 → <https://julienverstraet.github.io/timeon/>
 
@@ -38,14 +39,39 @@ pictogramme de ce qui vient après**.
 - **Pas de pause**, volontairement : un minuteur qu'on met en pause apprend
   que le temps est négociable, ce qui défait ce à quoi il sert.
 
+## La journée, en option
+
+Un second écran, **décoché par défaut**. Il ne répond pas à la même question
+que le minuteur : celui-ci dit combien de temps, celui-là dit **dans quel
+ordre**. La plupart des activités d'une journée n'ont d'ailleurs pas de durée
+fixe — « on mange, puis on sort » n'est pas un minuteur.
+
+- **Les étapes en rangée**, pictogramme et mot. « Maintenant » et « après » au
+  premier plan, la suite visible mais plus discrète. Une étape finie quitte la
+  rangée, comme sur un planning de papier — avec un retour en arrière toujours
+  à portée, parce qu'on se trompe de case.
+- **Le même vocabulaire que les minuteurs.** La journée se compose à partir
+  des activités déjà préparées, et une activité peut n'avoir aucune durée.
+- **Toucher l'étape courante lance son minuteur**, quand elle en a un : c'est
+  le même écran de minuteur, inchangé, et au retour l'étape est marquée faite.
+  Un minuteur arrêté en cours de route, lui, ne marque rien.
+- **L'ordre est gardé d'un jour à l'autre**, et seules les coches repartent de
+  zéro : ce qui est quotidien, c'est l'avancement, pas l'ordre.
+- **À la fin : « fini »**, et rien d'autre. Aucune félicitation, aucun score,
+  aucune série. Se repérer dans sa journée n'est pas une performance.
+- **Ni heures ni semaine** : une séquence est un ordre, pas un horaire.
+  Annoncer « 14 h 00 » apporterait le retard, le décalage, et la frustration
+  de l'heure promise puis non tenue.
+- **Éteinte, rien ne change** : l'accueil est au millimètre celui d'avant.
+
 ## Vie privée
 
 - **Rien à installer** : une page, ouverte dans un navigateur.
 - **Aucun compte**, aucun identifiant, aucune inscription.
 - **Aucune donnée ne sort de l'appareil** : pas de traceur, pas de mesure
-  d'audience, pas de serveur. Les durées réglées, les images de pictogrammes
-  et le thème sont dans le `localStorage` du navigateur, et nulle part
-  ailleurs.
+  d'audience, pas de serveur. Les durées réglées, les images de pictogrammes,
+  la journée composée et le thème sont dans le `localStorage` du navigateur,
+  et nulle part ailleurs. Un bouton « Tout effacer » les retire d'un coup.
 - **Aucune publicité**, et une seule dépendance extérieure assumée : l'API
   ARASAAC, pour chercher les pictogrammes. Elle n'est sollicitée qu'au moment
   du réglage, et ne reçoit que des mots de vocabulaire.
@@ -64,13 +90,14 @@ Les pictogrammes sont l'œuvre de **Sergio Palao** pour
 
 | | |
 |---|---|
-| `index.html` | les deux écrans et les deux panneaux de réglage |
+| `index.html` | les trois écrans et les trois panneaux |
 | `css/app.css` | la feuille de style, thème sombre d'abord |
 | `js/arasaac.js` | la banque de pictogrammes, reprise et simplifiée de Pictool |
 | `js/memoire.js` | ce qui est gardé sur l'appareil, et rien ailleurs |
 | `js/signal.js` | le signal de fin : silence, son doux, vibration |
 | `js/minuteur.js` | le temps qui passe — horodatage absolu, verrou d'écran |
 | `js/reglage.js` | préparer les durées |
+| `js/journee.js` | la séquence : maintenant, après, et la suite |
 | `js/app.js` | les écrans, et ce qui les relie |
 
 Aucune étape de construction, aucun cadriciel, aucune dépendance. Du

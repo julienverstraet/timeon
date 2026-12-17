@@ -20,6 +20,22 @@
   /* Durée minimale : en dessous, le disque n'a pas le temps d'être lu. */
   var MS_MIN = 5000;
 
+  /* La journée est éteinte par défaut, et tout ce qu'elle ajoute au réglage
+     est conditionné à cet interrupteur : la case « sans minuteur », le
+     plafond plus haut, l'accès au composeur. Éteinte, ce panneau est au mot
+     près celui d'avant. */
+  function sequenceActive() {
+    return Memoire.lire('sequence', '0') === '1';
+  }
+
+  /* Combien d'activités la bibliothèque accepte. Deux plafonds, deux
+     raisons — voir memoire.js. */
+  function plafond() {
+    return sequenceActive() ? Memoire.MAX_ACTIVITES : Memoire.MAX_DUREES;
+  }
+
+  function avecDuree(d) { return d.ms !== null; }
+
   /* ---- Rendu d'une ligne ---- */
 
   function optionsSignal(actuel) {
@@ -76,8 +92,13 @@
       enregistrer();
     }));
 
-    var minutes = Math.floor(d.ms / 60000);
-    var secondes = Math.round((d.ms % 60000) / 1000);
+    /* Une activité peut n'avoir aucune durée — « on mange, puis on sort »
+       n'est pas un minuteur. On garde alors la dernière durée saisie de côté,
+       pour la rendre telle quelle si la case est décochée : décocher par
+       erreur ne doit pas coûter un réglage. */
+    var dernierMs = d.ms === null ? 10 * 60000 : d.ms;
+    var minutes = Math.floor(dernierMs / 60000);
+    var secondes = Math.round((dernierMs % 60000) / 1000);
 
     var champMin = champNombre('Minutes', minutes, 0, 360);
     var champSec = champNombre('Secondes', secondes, 0, 59);
@@ -88,10 +109,12 @@
        frappe : sinon un champ vidé pour être retapé vaudrait zéro pendant
        une seconde, et le plancher le remplirait sous les doigts. */
     function majDuree() {
+      if (d.ms === null) return;
       var m = Math.max(0, Math.min(360, parseInt(champMin.input.value, 10) || 0));
       var s = Math.max(0, Math.min(59, parseInt(champSec.input.value, 10) || 0));
       var ms = Math.max(MS_MIN, m * 60000 + s * 1000);
       d.ms = ms;
+      dernierMs = ms;
       champMin.input.value = Math.floor(ms / 60000);
       champSec.input.value = Math.round((ms % 60000) / 1000);
       enregistrer();
@@ -99,7 +122,7 @@
     champMin.input.addEventListener('change', majDuree);
     champSec.input.addEventListener('change', majDuree);
 
-    champs.appendChild(champChoix('Signal de fin', optionsSignal(d.signal), d.signal, function (v) {
+    var blocSignal = champChoix('Signal de fin', optionsSignal(d.signal), d.signal, function (v) {
       d.signal = v;
       enregistrer();
       /* Faire entendre le signal choisi au moment où on le choisit : c'est le
@@ -107,7 +130,48 @@
          est bien le geste que le navigateur attend pour autoriser le son. */
       Signal.preparer(v === 'son');
       Signal.jouer(v);
-    }));
+    });
+    champs.appendChild(blocSignal);
+
+    /* Sans durée, il n'y a pas de fin à signaler : les trois champs sont
+       désactivés plutôt que retirés, pour que rien ne se déplace sous les
+       doigts au moment où on coche. */
+    function majEtatDuree() {
+      var sans = d.ms === null;
+      var select = blocSignal.querySelector('select');
+      champMin.input.disabled = sans;
+      champSec.input.disabled = sans;
+      if (select) select.disabled = sans;
+      champMin.bloc.dataset.eteint = sans ? 'oui' : '';
+      champSec.bloc.dataset.eteint = sans ? 'oui' : '';
+      blocSignal.dataset.eteint = sans ? 'oui' : '';
+    }
+
+    /* La case n'existe que si la journée est allumée : sinon on réglerait
+       une activité qui ne s'afficherait nulle part. */
+    if (sequenceActive()) {
+      var sansMin = document.createElement('label');
+      sansMin.className = 'champ champ-sans';
+      var coche = document.createElement('input');
+      coche.type = 'checkbox';
+      coche.checked = d.ms === null;
+      var dit = document.createElement('span');
+      dit.textContent = 'Sans minuteur';
+      sansMin.appendChild(coche);
+      sansMin.appendChild(dit);
+      coche.addEventListener('change', function () {
+        d.ms = coche.checked ? null : dernierMs;
+        majEtatDuree();
+        enregistrer();
+        /* On ne redessine pas toute la liste : elle emporterait la case
+           qu'on vient de cocher, et le focus avec elle. Seule la note, qui
+           compte les durées, a besoin d'être rafraîchie. */
+        majNote('');
+      });
+      champs.appendChild(sansMin);
+    }
+
+    majEtatDuree();
 
     ligne.appendChild(champs);
 
@@ -242,18 +306,47 @@
     var hote = $('reglage-lignes');
     hote.textContent = '';
     liste.forEach(function (d, i) { hote.appendChild(faireLigne(d, i)); });
-    $('btn-ajouter').disabled = liste.length >= Memoire.MAX_DUREES;
+    $('btn-ajouter').disabled = liste.length >= plafond();
+    majAide();
     majNote('');
+  }
+
+  /* Le chapô du panneau dit ce que le panneau fait, et cela change avec
+     l'interrupteur : « une durée » et « une activité » cessent d'être la même
+     chose dès que la journée existe. */
+  function majAide() {
+    $('reglage-aide').textContent = sequenceActive()
+      ? 'Les activités, réglées une fois pour toutes. Pour chacune : le pictogramme, '
+        + 'un mot, la durée — ou aucune —, et le signal de fin. Celles qui ont une durée '
+        + 'deviennent les boutons de l\u2019accueil ; toutes peuvent servir d\u2019étape dans la journée.'
+      : 'Trois à six durées, réglées une fois pour toutes. Pour chacune : le pictogramme '
+        + 'de ce qui vient après, un mot, la durée, et le signal de fin.';
   }
 
   function majNote(message) {
     var n = $('reglage-note');
     var texte = message;
-    if (!texte && liste.length >= Memoire.MAX_DUREES) {
-      texte = 'Six durées au maximum : au-delà, les boutons de l\u2019accueil deviennent trop petits pour un geste imprécis.';
+    var combien = liste.filter(avecDuree).length;
+
+    /* En tête, parce que c'est le seul message qui explique un écart visible :
+       le panneau montre neuf lignes, l'accueil six boutons. Cela arrive à qui
+       éteint la journée après avoir garni sa bibliothèque. Rien n'est perdu,
+       mais il faut le dire — un bouton qui manque sans explication est pire
+       qu'un bouton en trop. */
+    if (!texte && combien > Memoire.MAX_DUREES) {
+      texte = 'L\u2019accueil ne montre que les six premières durées. Les autres restent '
+        + 'enregistrées, et peuvent servir d\u2019étape dans la journée.';
+    }
+    /* Le plafond, ensuite : le bouton « Ajouter » est déjà grisé, donc le
+       message ne fait qu'en donner la raison. */
+    if (!texte && liste.length >= plafond()) {
+      texte = sequenceActive()
+        ? 'Douze activités au maximum : chaque pictogramme est une image gardée sur l\u2019appareil, '
+          + 'et la mémoire du navigateur n\u2019est pas sans fond.'
+        : 'Six durées au maximum : au-delà, les boutons de l\u2019accueil deviennent trop petits pour un geste imprécis.';
     }
     if (!texte && !liste.length) {
-      texte = 'Ajoutez une première durée.';
+      texte = sequenceActive() ? 'Ajoutez une première activité.' : 'Ajoutez une première durée.';
     }
     n.textContent = texte || '';
     n.hidden = !texte;
@@ -348,6 +441,7 @@
     liste = Memoire.durees();
     if (!liste.length) ajouter();
     rendre();
+    $('opt-sequence').checked = sequenceActive();
     $('opt-chiffres').checked = Memoire.lire('chiffres', '0') === '1';
     $('reglage').showModal();
   }
@@ -361,7 +455,7 @@
   }
 
   function ajouter() {
-    if (liste.length >= Memoire.MAX_DUREES) return;
+    if (liste.length >= plafond()) return;
     liste.push({
       id: Memoire.identifiant(),
       mot: '',
@@ -379,6 +473,15 @@
       rendre();
     });
     $('btn-fermer-reglage').addEventListener('click', function () { $('reglage').close(); });
+    /* L'interrupteur de la journée. Il n'enlève aucune donnée : il ouvre ou
+       ferme un écran, rien de plus. Éteint, la journée composée reste
+       enregistrée et on la retrouve telle quelle en rallumant — on ne jette
+       pas le travail de quelqu'un parce qu'il a décoché une case. */
+    $('opt-sequence').addEventListener('change', function () {
+      Memoire.ecrire('sequence', $('opt-sequence').checked ? '1' : '0');
+      rendre();   // la case « sans minuteur » apparaît ou disparaît avec lui
+      surChangement(Memoire.durees());
+    });
 
     /* Le décompte en chiffres est un réglage global, et non un réglage par
        durée : savoir lire des chiffres est une propriété de la personne, pas
@@ -413,6 +516,7 @@
       ajouter();
       rendre();
       $('opt-chiffres').checked = false;
+      $('opt-sequence').checked = false;
       rangerEffacement();
       majNote('Tout a été retiré de cet appareil.');
       surChangement([]);
@@ -429,6 +533,11 @@
   global.Reglage = {
     ouvrir: ouvrir,
     brancher: brancher,
-    quand: function (fn) { surChangement = fn; }
+    quand: function (fn) { surChangement = fn; },
+    /* Prêtés à journee.js : composer la journée se sert des mêmes boutons
+       Monter / Descendre / Retirer que le réglage des durées. Le geste doit
+       être le même partout, et les fabriquer une seconde fois serait les
+       laisser diverger un jour. */
+    outils: { icone: icone, bouton: bouton }
   };
 })(window);
