@@ -1,7 +1,7 @@
 # Time'On
 
 Montrer le temps : **combien de temps il reste**, **ce qui vient après**, et —
-si on l'allume — **dans quel ordre se suit la journée**. Sans rien à lire,
+si on l'allume — **dans quel ordre se déroule la journée**. Sans rien à lire,
 sans rien à installer.
 
 → <https://julienverstraet.github.io/timeon/>
