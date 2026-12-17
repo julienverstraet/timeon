@@ -159,8 +159,13 @@
        série. Se repérer dans sa journée n'est pas une performance. */
     $('journee-fini').hidden = !(etapes.length > 0 && !r.length);
     /* Le retour en arrière n'apparaît que s'il y a quelque chose à défaire,
-       mais dès qu'il y en a : on se trompe de case, et c'est normal. */
-    $('btn-defaire').hidden = faites === 0;
+       mais dès qu'il y en a : on se trompe de case, et c'est normal. Il
+       disparaît en revanche une fois la journée faite — là, défaire étape
+       par étape pour revoir la rangée oblige à reconstituer de tête où l'on
+       en est, et c'est précisément ce que cet écran doit épargner. */
+    $('btn-defaire').hidden = faites === 0 || !r.length;
+    /* Un seul geste pour revoir la journée entière, et seulement à la fin. */
+    $('btn-recommencer').hidden = !(etapes.length > 0 && !r.length);
 
     r.forEach(function (e, i) {
       var rang = i === 0 ? 'maintenant' : (i === 1 ? 'apres' : 'suite');
@@ -194,6 +199,16 @@
     if (!c || c.etape.ref !== id) return;
     c.etape.fait = true;
     enregistrer();
+  }
+
+  /* Revoir la journée entière, d'un seul geste : on remet toutes les coches
+     à zéro. C'est exactement ce que fait le passage d'un jour à l'autre,
+     mais demandé plutôt que subi. La séquence elle-même n'est pas touchée —
+     on ne recompose rien, on revient au début de la même journée. */
+  function recommencer() {
+    etapes.forEach(function (e) { e.fait = false; });
+    enregistrer();
+    annoncer();
   }
 
   function reculer() {
@@ -358,6 +373,7 @@
     $('btn-composer-vide').addEventListener('click', ouvrirComposeur);
     $('btn-fermer-composer').addEventListener('click', function () { $('composer').close(); });
     $('btn-defaire').addEventListener('click', reculer);
+    $('btn-recommencer').addEventListener('click', recommencer);
   }
 
   function ouvrirComposeur() {
@@ -373,6 +389,7 @@
     active: active,
     courante: courante,
     avancer: avancer,
+    recommencer: recommencer,
     marquerFait: marquerFait,
     annoncer: annoncer,
     quand: function (lancer, rapport) {

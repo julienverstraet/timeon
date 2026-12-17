@@ -17,7 +17,7 @@
      Même numéro sur la feuille de style et sur tous les scripts, en bas de
      page : à incrémenter partout d'un coup à chaque mise en ligne, comme
      dans Pictool et Com'On. -->
-<link rel="stylesheet" href="css/app.css?v=5">
+<link rel="stylesheet" href="css/app.css?v=6">
 </head>
 <body data-ecran="accueil">
 
@@ -215,7 +215,9 @@
 
     <!-- Le retour en arrière, clairement placé et juste sous la rangée : on
          se trompe de case, et une action sans retour sur un écran qu'on
-         manipule du doigt est une mauvaise idée. -->
+         manipule du doigt est une mauvaise idée. Il défait une étape, la
+         dernière, et il sert pendant la journée. Il disparaît à la fin,
+         où c'est « Revoir la journée entière » qui prend le relais. -->
     <div class="journee-defaire">
       <button type="button" class="btn" id="btn-defaire" hidden>
         <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-annuler"></use></svg>Revenir en arrière
@@ -227,6 +229,20 @@
          Calm'On. Se repérer dans sa journée n'est pas une performance. -->
     <p class="journee-fini" id="journee-fini" hidden>fini</p>
 
+    <!-- Revoir la journée entière, d'un seul geste.
+
+         Relevé à l'usage : arrivé à « fini », il fallait défaire les étapes
+         une à une pour retrouver la rangée complète. Cela oblige à
+         reconstituer de tête où l'on en est — exactement le travail que cet
+         écran est censé éviter. Un appui, et la journée est de nouveau
+         entière.
+
+         C'est la seule action qui ait un sens une fois la journée faite :
+         elle est donc seule, et en grand. -->
+    <div class="journee-reprise">
+      <button type="button" class="btn-principal" id="btn-recommencer" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-journee"></use></svg>Revoir la journée entière</button>
+    </div>
+
     <div class="vide" id="journee-vide" hidden>
       <h2>Aucune étape</h2>
       <p>
@@ -237,8 +253,11 @@
       <button type="button" class="btn-principal" id="btn-composer-vide"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-journee"></use></svg>Composer la journée</button>
     </div>
 
+    <!-- Un seul bouton de navigation. Composer la journée est un outil
+         d'adulte : il a rejoint le réglage, avec l'interrupteur qui allume
+         cet écran. Ici, moins il y a à lire, mieux on voit où l'on en est —
+         et c'est tout ce que cet écran a à faire. -->
     <div class="bas bas-journee">
-      <button type="button" class="btn" id="btn-composer"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-journee"></use></svg>Composer la journée</button>
       <button type="button" class="btn" id="btn-journee-retour"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-retour"></use></svg>Les durées</button>
     </div>
   </section>
@@ -289,7 +308,7 @@
 <!-- ===== Réglage des durées ===== -->
 <dialog class="panneau" id="reglage" aria-label="Régler les durées">
   <div class="panneau-corps">
-    <h2>Les durées</h2>
+    <h2 id="reglage-titre">Les durées</h2>
     <p class="aide" id="reglage-aide">
       Trois à six durées, réglées une fois pour toutes. Pour chacune : le
       pictogramme de ce qui vient après, un mot, la durée, et le signal de fin.
@@ -316,6 +335,10 @@
         peut n'avoir aucune durée — « on mange, puis on sort » n'est pas un
         minuteur. Décoché, cet écran n'existe pas et rien ne change.
       </p>
+      <!-- Composer la journée se fait ici, avec l'interrupteur qui l'allume :
+           c'est un réglage, pas un geste du quotidien. L'écran de la journée
+           n'a ainsi plus qu'à montrer où l'on en est. -->
+      <button type="button" class="btn" id="btn-composer" hidden><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-journee"></use></svg>Composer la journée</button>
     </div>
 
     <div class="affichage">
@@ -414,12 +437,12 @@
   </div>
 </dialog>
 
-<script src="js/arasaac.js?v=5"></script>
-<script src="js/memoire.js?v=5"></script>
-<script src="js/signal.js?v=5"></script>
-<script src="js/minuteur.js?v=5"></script>
-<script src="js/reglage.js?v=5"></script>
-<script src="js/journee.js?v=5"></script>
-<script src="js/app.js?v=5"></script>
+<script src="js/arasaac.js?v=6"></script>
+<script src="js/memoire.js?v=6"></script>
+<script src="js/signal.js?v=6"></script>
+<script src="js/minuteur.js?v=6"></script>
+<script src="js/reglage.js?v=6"></script>
+<script src="js/journee.js?v=6"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>

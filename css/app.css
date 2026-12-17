@@ -1020,3 +1020,11 @@ button.etape-tuile:active { transform: scale(0.98); }
    du libellé, pas celui de ce qu'il contient — le navigateur grise déjà la
    commande elle-même. */
 .champ[data-eteint="oui"] > span { color: var(--ui-texte-faible); }
+
+/* ---------- Revoir la journée entière ----------
+   Posé sous « fini » et centré comme lui, en grand : une fois la journée
+   faite, c'est la seule action qui ait un sens, et elle est seule. */
+.journee-reprise {
+  max-width: 420px;
+  margin: 30px auto 0;
+}

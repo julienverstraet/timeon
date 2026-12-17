@@ -36,6 +36,25 @@
 
   function avecDuree(d) { return d.ms !== null; }
 
+  /* Le même enregistrement joue deux rôles dès que la journée existe. Sur
+     l'accueil, c'est une durée, et le pictogramme montre ce qu'on attend :
+     « dans dix minutes, le repas ». Dans la journée, c'est une étape, et le
+     pictogramme montre l'activité elle-même : « maintenant, le repas ».
+
+     « Ce qui vient après » dit juste le premier et le contraire du second —
+     « le repas » n'est pas ce qui vient après le repas. Journée allumée, on
+     nomme donc la chose elle-même, ce qui reste vrai des deux côtés. */
+  function nomDuChamp() {
+    return sequenceActive() ? 'L\u2019activité' : 'Ce qui vient après';
+  }
+
+  function nomDuPicto(mot) {
+    return (sequenceActive()
+      ? 'Choisir le pictogramme de l\u2019activité'
+      : 'Choisir le pictogramme de ce qui vient après')
+      + (mot ? ' — ' + mot : '');
+  }
+
   /* ---- Rendu d'une ligne ---- */
 
   function optionsSignal(actuel) {
@@ -63,8 +82,7 @@
     var btnPicto = document.createElement('button');
     btnPicto.type = 'button';
     btnPicto.className = 'ligne-picto';
-    btnPicto.setAttribute('aria-label',
-      'Choisir le pictogramme de ce qui vient après' + (d.mot ? ' — ' + d.mot : ''));
+    btnPicto.setAttribute('aria-label', nomDuPicto(d.mot));
     dessinerPicto(btnPicto, d);
     btnPicto.addEventListener('click', function () {
       ouvrirChoixPicto(function (dataUri, pictoId, motTrouve) {
@@ -85,10 +103,9 @@
     var champs = document.createElement('div');
     champs.className = 'ligne-champs';
 
-    champs.appendChild(champTexte('Ce qui vient après', d.mot, 'champ-mot', function (v) {
+    champs.appendChild(champTexte(nomDuChamp(), d.mot, 'champ-mot', function (v) {
       d.mot = v;
-      btnPicto.setAttribute('aria-label',
-        'Choisir le pictogramme de ce qui vient après' + (v ? ' — ' + v : ''));
+      btnPicto.setAttribute('aria-label', nomDuPicto(v));
       enregistrer();
     }));
 
@@ -311,11 +328,23 @@
     majNote('');
   }
 
-  /* Le chapô du panneau dit ce que le panneau fait, et cela change avec
-     l'interrupteur : « une durée » et « une activité » cessent d'être la même
-     chose dès que la journée existe. */
+  /* Le panneau dit ce qu'il contient, et cela change avec l'interrupteur :
+     « une durée » et « une activité » cessent d'être la même chose dès que
+     la journée existe — une étape peut n'avoir aucune horloge. Le titre, le
+     chapô et les deux intitulés de lecture d'écran bougent ensemble, sinon
+     le panneau s'annonce « Les durées » au-dessus d'un texte qui parle
+     d'activités. */
   function majAide() {
-    $('reglage-aide').textContent = sequenceActive()
+    var journee = sequenceActive();
+
+    /* Composer la journée n'a de sens que si la journée existe. */
+    $('btn-composer').hidden = !journee;
+
+    $('reglage-titre').textContent = journee ? 'Les activités' : 'Les durées';
+    $('reglage').setAttribute('aria-label', journee ? 'Régler les activités' : 'Régler les durées');
+    $('btn-reglage').setAttribute('aria-label', journee ? 'Régler les activités' : 'Régler les durées');
+
+    $('reglage-aide').textContent = journee
       ? 'Les activités, réglées une fois pour toutes. Pour chacune : le pictogramme, '
         + 'un mot, la durée — ou aucune —, et le signal de fin. Celles qui ont une durée '
         + 'deviennent les boutons de l\u2019accueil ; toutes peuvent servir d\u2019étape dans la journée.'
