@@ -115,14 +115,14 @@
     var actions = document.createElement('div');
     actions.className = 'ligne-actions';
 
-    actions.appendChild(bouton('Monter', i === 0, function () { deplacer(i, -1); }));
-    actions.appendChild(bouton('Descendre', i === liste.length - 1, function () { deplacer(i, 1); }));
+    actions.appendChild(bouton('Monter', i === 0, function () { deplacer(i, -1); }, 'monter'));
+    actions.appendChild(bouton('Descendre', i === liste.length - 1, function () { deplacer(i, 1); }, 'descendre'));
 
     var retirer = bouton('Retirer', false, function () {
       liste.splice(i, 1);
       enregistrer();
       rendre();
-    });
+    }, 'effacer');
     retirer.classList.add('btn-retirer');
     actions.appendChild(retirer);
 
@@ -138,8 +138,26 @@
       img.alt = '';
       btn.appendChild(img);
     } else {
-      btn.textContent = 'Choisir un pictogramme';
+      /* Une image au-dessus du mot, même ici : la tuile vide doit se
+         reconnaître sans être lue. */
+      btn.appendChild(icone('image'));
+      btn.appendChild(document.createTextNode('Choisir un pictogramme'));
     }
+  }
+
+  /* Une image dans chaque bouton, y compris ceux fabriqués ici : on reprend
+     par <use> les symboles définis en tête de la page, donc rien n'est
+     dessiné deux fois et rien n'est téléchargé. */
+  function icone(nom) {
+    var SVG = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('class', 'ico');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    var u = document.createElementNS(SVG, 'use');
+    u.setAttribute('href', '#i-' + nom);
+    svg.appendChild(u);
+    return svg;
   }
 
   /* ---- Petits assembleurs de champs ---- */
@@ -197,11 +215,12 @@
     return l;
   }
 
-  function bouton(texte, desactive, onClick) {
+  function bouton(texte, desactive, onClick, nomIcone) {
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'btn';
-    b.textContent = texte;
+    if (nomIcone) b.appendChild(icone(nomIcone));
+    b.appendChild(document.createTextNode(texte));
     if (desactive) b.disabled = true;
     b.addEventListener('click', onClick);
     return b;

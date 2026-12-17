@@ -528,6 +528,10 @@ dialog.panneau::backdrop { background: var(--voile); }
 .champ-nombre input { width: 78px; }
 
 .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   min-height: 44px;
   padding: 8px 14px;
   border: 2px solid var(--ui-bouton-bord);
@@ -660,3 +664,24 @@ dialog.panneau::backdrop { background: var(--voile); }
 }
 .effacer .note { margin: 0 0 10px; color: var(--ui-texte-doux); }
 .effacer-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- Les icônes des boutons ----------
+   Chaque bouton porte une image autant qu'un mot : un libellé seul se lit,
+   une image se reconnaît — y compris par quelqu'un qui ne lit pas. Les
+   symboles sont définis en tête de index.html et repris ici par <use>.
+
+   Le porteur des symboles ne doit pas occuper de place ni disparaître : un
+   display:none casserait les <use> qui s'y réfèrent. */
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.ico {
+  flex: none;
+  display: block;
+  width: 19px;
+  height: 19px;
+}
+.btn-principal .ico { width: 23px; height: 23px; }
+
+/* Les tuiles de pictogramme posent l'image au-dessus du mot, parce qu'elles
+   sont carrées et que la place est en hauteur. */
+.ligne-picto .ico { width: 26px; height: 26px; margin-bottom: 6px; }
