@@ -9,7 +9,9 @@ sans rien à installer.
 Troisième application de la suite **Com'Pass**, après
 [Pictool](https://julienverstraet.github.io/pictool/) (fabriquer et imprimer
 des supports visuels) et [Com'On](https://julienverstraet.github.io/comon/)
-(parler avec des pictogrammes).
+(parler avec des pictogrammes), et avant
+[Calm'On](https://julienverstraet.github.io/calmon/) (jouer du bout des
+doigts).
 
 ## Ce que ça fait
 
@@ -46,15 +48,25 @@ que le minuteur : celui-ci dit combien de temps, celui-là dit **dans quel
 ordre**. La plupart des activités d'une journée n'ont d'ailleurs pas de durée
 fixe — « on mange, puis on sort » n'est pas un minuteur.
 
-- **Les étapes en rangée**, pictogramme et mot. « Maintenant » et « après » au
-  premier plan, la suite visible mais plus discrète. Une étape finie quitte la
-  rangée, comme sur un planning de papier — avec un retour en arrière toujours
-  à portée, parce qu'on se trompe de case.
+- **Les étapes en rangée**, pictogramme et mot, en trois niveaux nommés :
+  « maintenant » en grand, « après » juste derrière, « ensuite » plus discret.
+  Chaque niveau se distingue par plusieurs signes à la fois — contour,
+  épaisseur, fond, taille — et jamais par la seule couleur. Une étape finie
+  quitte la rangée, comme sur un planning de papier.
 - **Le même vocabulaire que les minuteurs.** La journée se compose à partir
   des activités déjà préparées, et une activité peut n'avoir aucune durée.
 - **Toucher l'étape courante lance son minuteur**, quand elle en a un : c'est
-  le même écran de minuteur, inchangé, et au retour l'étape est marquée faite.
-  Un minuteur arrêté en cours de route, lui, ne marque rien.
+  le même écran de minuteur, inchangé. Au bout du temps, l'étape est marquée
+  faite et le bouton dit **« Suivant »** — il enchaîne directement sur l'étape
+  d'après, sans repasser par la liste. Il n'interrompt rien : il n'apparaît
+  qu'une fois le temps écoulé. Un minuteur arrêté en cours de route, lui, ne
+  marque aucune étape.
+- **Deux boutons au plus**, et à chaque moment un seul a du sens. « Revenir en
+  arrière » pendant la journée, qui défait la dernière étape — on se trompe de
+  case, et c'est normal. **« Revoir la journée entière »** une fois arrivé à
+  « fini », qui ramène la rangée complète d'un seul appui au lieu de défaire
+  étape par étape. Composer la journée est un réglage, pas un geste du
+  quotidien : c'est dans le panneau de réglage, avec l'interrupteur.
 - **L'ordre est gardé d'un jour à l'autre**, et seules les coches repartent de
   zéro : ce qui est quotidien, c'est l'avancement, pas l'ordre.
 - **À la fin : « fini »**, et rien d'autre. Aucune félicitation, aucun score,
