@@ -21,9 +21,6 @@
      sinon le retour ramènerait toujours à l'accueil. */
   var origine = 'accueil';
 
-  /* Ce que fait le bouton une fois le temps écoulé : revenir, ou enchaîner.
-     Posé par etatFini, qui seul sait s'il reste une étape après celle-ci. */
-  var actionFin = null;
 
   /* ============ Thème clair / sombre ============
      Par défaut on suit le réglage de l'appareil. Dès que la personne appuie
@@ -190,7 +187,6 @@
        Et quand la journée est finie, « Retour » de nouveau, vers l'écran qui
        affiche « fini ». */
     var suite = origine === 'journee' ? Journee.courante() : null;
-    actionFin = suite ? suivante : revenir;
     $('btn-retour-mot').textContent = suite ? 'Suivant' : 'Retour';
     $('btn-retour-icone').setAttribute('href', suite ? '#i-suivant' : '#i-retour');
 
@@ -210,9 +206,22 @@
       + ', ' + Minuteur.texte(d.ms) + '.');
   }
 
-  /* Revenir d'où l'on venait, et non toujours à l'accueil : lancé depuis la
-     journée, le minuteur y ramène, sans quoi il faudrait refaire le chemin à
-     chaque étape — c'est précisément la friction que la fusion évite. */
+  /* Revenir sur l'écran de la journée, toujours, quel que soit le bouton.
+
+     C'est un retour en arrière assumé sur la version précédente. « Suivant »
+     y enchaînait le minuteur de l'étape d'après sans repasser par la liste :
+     cela épargnait un geste, mais faisait perdre le fil — on ne savait plus
+     où l'on en était dans la journée, alors que c'est tout ce que cet écran
+     a à dire. Un geste gagné ne vaut pas un repère perdu.
+
+     Toucher une étape sans durée et finir le minuteur d'une étape qui en a
+     une mènent donc au même endroit : la journée, avec l'étape suivante en
+     « maintenant ». Un seul endroit où l'on retombe, un seul repère à tenir.
+
+     Le bouton garde son nom — « Suivant » tant qu'il reste une étape — parce
+     qu'il dit où l'on va, pas par où l'on passe.
+
+     Lancé depuis l'accueil, le minuteur ramène à l'accueil. */
   function revenir() {
     Minuteur.arreter();
     Minuteur.rendreVerrou();
@@ -223,39 +232,13 @@
       Journee.rafraichir();
       majAccesJournee();
       montrerEcran('journee');
+      /* Dire l'étape où l'on arrive, par son nom : c'est l'information, et
+         le changement d'écran est le bon moment pour la donner. */
+      Journee.annoncer();
     } else {
       montrerEcran('accueil');
     }
     origine = 'accueil';
-  }
-
-  /* Passer à l'étape suivante sans repasser par l'écran de la journée.
-
-     Relevé à l'usage : une fois le temps écoulé, revenir à la liste pour y
-     appuyer sur la case d'après fait deux gestes là où il en faut un, et
-     juste au moment où l'on enchaîne. Ce bouton ne coupe rien — il n'existe
-     qu'une fois le minuteur terminé, quand il n'y a plus rien à interrompre.
-     Arrêter en cours de route reste l'autre bouton, et ne marque rien. */
-  function suivante() {
-    var c = Journee.courante();
-
-    /* L'étape suivante a une durée : on enchaîne sans quitter cet écran. Le
-       minuteur repart du geste de la personne, donc le verrou d'écran et le
-       son sont accordés comme à un lancement ordinaire — et le verrou n'est
-       pas relâché entre les deux, l'écran doit rester allumé d'un bout à
-       l'autre de la journée. */
-    if (c && c.activite.ms !== null) {
-      $('ecran-minuteur').dataset.etat = 'marche';
-      $('cadran-fini').hidden = true;
-      lancer(c.activite, 'journee');
-      return;
-    }
-
-    /* Sans durée, il n'y a pas de minuteur à montrer : l'étape se vit sur
-       l'écran de la journée, qui l'affiche en grand. C'est aussi le chemin
-       quand il ne reste plus rien — l'écran y dit « fini ». */
-    revenir();
-    Journee.annoncer();
   }
 
   /* Une seule annonce au départ, une seule à la fin : un lecteur d'écran qui
@@ -350,7 +333,7 @@
     $('btn-reglage').addEventListener('click', function () { Reglage.ouvrir(); });
     $('btn-regler-vide').addEventListener('click', function () { Reglage.ouvrir(); });
     $('btn-arret').addEventListener('click', revenir);
-    $('btn-retour').addEventListener('click', function () { (actionFin || revenir)(); });
+    $('btn-retour').addEventListener('click', revenir);
 
     if (!reprendreSiBesoin()) montrerEcran('accueil');
   }

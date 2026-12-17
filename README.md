@@ -57,10 +57,13 @@ fixe — « on mange, puis on sort » n'est pas un minuteur.
   des activités déjà préparées, et une activité peut n'avoir aucune durée.
 - **Toucher l'étape courante lance son minuteur**, quand elle en a un : c'est
   le même écran de minuteur, inchangé. Au bout du temps, l'étape est marquée
-  faite et le bouton dit **« Suivant »** — il enchaîne directement sur l'étape
-  d'après, sans repasser par la liste. Il n'interrompt rien : il n'apparaît
-  qu'une fois le temps écoulé. Un minuteur arrêté en cours de route, lui, ne
-  marque aucune étape.
+  faite et le bouton dit **« Suivant »** — il ramène à la journée, l'étape
+  d'après en « maintenant ». Il n'interrompt rien : il n'apparaît qu'une fois
+  le temps écoulé. Un minuteur arrêté en cours de route, lui, ne marque
+  aucune étape.
+- **Une étape sans durée se marque faite sur place**, sans quitter l'écran.
+  Les deux chemins retombent donc au même endroit, la journée : un seul
+  repère à tenir, et jamais la question de savoir où l'on en est.
 - **Deux boutons au plus**, et à chaque moment un seul a du sens. « Revenir en
   arrière » pendant la journée, qui défait la dernière étape — on se trompe de
   case, et c'est normal. **« Revoir la journée entière »** une fois arrivé à
