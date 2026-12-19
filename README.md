@@ -27,6 +27,15 @@ pictogramme de ce qui vient après**.
   fois.
 - **L'ordre des boutons ne change jamais.** Aucun tri par fréquence d'usage :
   le geste doit être le même à chaque fois.
+- **Pas de zoom par double tape sur un iPhone.** Deux tapes rapprochées
+  grossissent l'écran autour du point touché — or un minuteur se règle à
+  petits coups : plus une minute, plus une minute, et c'est un double-tape.
+  `touch-action: manipulation` retire ce seul geste et conserve le zoom à deux
+  doigts, qui reste la façon de grossir. La même règle est dans les cinq
+  applications. Au passage, le panneau de réglage tient maintenant dans la
+  zone sûre de l'écran — il passait sous l'encoche et sous la barre
+  d'accueil — et ses champs s'écrivent en seize pixels au doigt, en dessous de
+  quoi iOS zoome d'office sur le champ touché.
 - **Le signal de fin se choisit** : silence et disque vide, son doux, ou
   vibration là où l'appareil vibre — l'option est masquée ailleurs, plutôt
   que de proposer un réglage sans effet. Une alarme sonore est une agression
