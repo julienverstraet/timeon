@@ -129,7 +129,7 @@
       if (d.ms === null) return;
       var m = Math.max(0, Math.min(360, parseInt(champMin.input.value, 10) || 0));
       var s = Math.max(0, Math.min(59, parseInt(champSec.input.value, 10) || 0));
-      var ms = Math.max(MS_MIN, m * 60000 + s * 1000);
+      var ms = Math.min(360 * 60000, Math.max(MS_MIN, m * 60000 + s * 1000));
       d.ms = ms;
       dernierMs = ms;
       champMin.input.value = Math.floor(ms / 60000);
@@ -348,8 +348,7 @@
       ? 'Les activités, réglées une fois pour toutes. Pour chacune : le pictogramme, '
         + 'un mot, la durée — ou aucune —, et le signal de fin. Celles qui ont une durée '
         + 'deviennent les boutons de l\u2019accueil ; toutes peuvent servir d\u2019étape dans la journée.'
-      : 'Trois à six durées, réglées une fois pour toutes. Pour chacune : le pictogramme '
-        + 'de ce qui vient après, un mot, la durée, et le signal de fin.';
+      : 'Commencez par une durée. Vous pouvez en afficher jusqu’à six. Ajoutez un mot et, si vous le souhaitez, une image de la suite.';
   }
 
   function majNote(message) {
@@ -382,12 +381,7 @@
   }
 
   function enregistrer() {
-    var ok = Memoire.enregistrerDurees(liste);
-    if (!ok) {
-      majNote('Le réglage n\u2019a pas pu être enregistré sur cet appareil. '
-        + 'La mémoire du navigateur est peut-être pleine ou refusée : retirez une durée, '
-        + 'ou vérifiez que le navigateur n\u2019est pas en navigation privée.');
-    }
+    Memoire.enregistrerDurees(liste);
     surChangement(liste);
   }
 
@@ -496,6 +490,13 @@
   }
 
   function brancher() {
+    var alertes = document.querySelectorAll('.attente');
+    alertes.forEach(function (el) {
+      el.querySelector('button').addEventListener('click', Memoire.reessayer);
+    });
+    Memoire.surAttente(function (enAttente) {
+      alertes.forEach(function (el) { el.hidden = !enAttente; });
+    });
     $('btn-ajouter').addEventListener('click', function () {
       ajouter();
       enregistrer();
@@ -540,7 +541,11 @@
     $('btn-effacer-non').addEventListener('click', rangerEffacement);
 
     $('btn-effacer-oui').addEventListener('click', function () {
-      Memoire.toutOublier();
+      if (!Memoire.toutOublier()) {
+        majNote('Effacement incomplet. Vérifiez le stockage du navigateur.');
+        rangerEffacement();
+        return;
+      }
       liste = [];
       ajouter();
       rendre();

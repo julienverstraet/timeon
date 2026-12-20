@@ -1106,3 +1106,10 @@ button.etape-tuile:active { transform: scale(0.98); }
     font-size: 16px;
   }
 }
+
+
+.btn-entete { min-width:44px; min-height:44px; }
+.attente:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px; background:var(--fond); border:2px solid #d38b2b; border-radius:12px; font-size:.95rem; }
+.attente span { flex:1 1 190px; }
+.panneau .attente { position:sticky; top:0; z-index:2; margin-bottom:12px; }
+body[data-ecran="minuteur"] main > .attente { display:none; }

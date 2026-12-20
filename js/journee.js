@@ -349,11 +349,7 @@
   }
 
   function enregistrer() {
-    var ok = Memoire.enregistrerJournee(etapes);
-    if (!ok) {
-      majNoteComposeur('La journée n\u2019a pas pu être enregistrée sur cet appareil. '
-        + 'La mémoire du navigateur est peut-être pleine ou refusée.');
-    }
+    Memoire.enregistrerJournee(etapes);
     dessiner();
     surRapport();
   }

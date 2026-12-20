@@ -33,7 +33,14 @@
   var MAX_ACTIVITES = 12;
   var MAX_ETAPES = 12;
 
+  // Conserver la dernière valeur refusée, y compris au retour d'un panneau.
+  var attente = new Map(), signaler = function () {};
+  function maj() { signaler(attente.size > 0); }
+  function reessayer() {
+    Array.from(attente).forEach(function (item) { ecrire(item[0], item[1]); });
+  }
   function lire(cle, defaut) {
+    if (attente.has(cle)) return attente.get(cle);
     try {
       var v = localStorage.getItem(PREFIXE + cle);
       return v === null ? defaut : v;
@@ -41,11 +48,20 @@
   }
 
   function ecrire(cle, valeur) {
-    try { localStorage.setItem(PREFIXE + cle, String(valeur)); return true; }
-    catch (e) { return false; }
+    var ok = true;
+    try {
+      localStorage.setItem(PREFIXE + cle, String(valeur));
+      attente.delete(cle);
+    } catch (e) {
+      ok = false;
+      if (cle !== 'theme' && cle !== 'encours') attente.set(cle, String(valeur));
+    }
+    maj();
+    return ok;
   }
 
   function oublier(cle) {
+    attente.delete(cle); maj();
     try { localStorage.removeItem(PREFIXE + cle); } catch (e) {}
   }
 
@@ -225,10 +241,14 @@
         if (cle && cle.indexOf(PREFIXE) === 0) aRetirer.push(cle);
       }
       aRetirer.forEach(function (c) { localStorage.removeItem(c); });
-    } catch (e) {}
+      attente.clear(); maj();
+      return true;
+    } catch (e) { return false; }
   }
 
   global.Memoire = {
+    surAttente: function (f) { signaler = f; maj(); },
+    reessayer: reessayer,
     lire: lire,
     ecrire: ecrire,
     oublier: oublier,

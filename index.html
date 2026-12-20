@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1D2733">
-<meta name="description" content="Time'On montre combien de temps il reste, ce qui vient après, et dans quel ordre se déroule la journée. Rien à installer, aucun compte, aucune donnée qui sort de l'appareil.">
+<meta name="description" content="Time'On montre combien de temps il reste, ce qui vient après, et dans quel ordre se déroule la journée. Rien à installer, aucun compte. Les activités et la journée restent dans ce navigateur.">
 <title>Time'On</title>
 <!-- Logo de Time'On dans l'onglet : un SVG en ligne, donc pas de fichier à
      charger et un rendu net à toutes les tailles. Il fonctionne aussi au
@@ -17,7 +17,7 @@
      Même numéro sur la feuille de style et sur tous les scripts, en bas de
      page : à incrémenter partout d'un coup à chaque mise en ligne, comme
      dans Pictool et Com'On. -->
-<link rel="stylesheet" href="css/app.css?v=8">
+<link rel="stylesheet" href="css/app.css?v=9">
 </head>
 <body data-ecran="accueil">
 
@@ -149,6 +149,7 @@
 </header>
 
 <main>
+    <div class="attente" hidden><span role="alert">Modifications non enregistrées. Elles restent ici jusqu’au rechargement. Vérifiez la mémoire disponible.</span> <button type="button" class="btn">Réessayer</button></div>
 
   <!-- ===== Écran d'accueil : les durées préparées =====
        Trois à six grands boutons, un pictogramme et une durée chacun.
@@ -173,9 +174,8 @@
     <div class="vide" id="accueil-vide" hidden>
       <h2>Aucune durée réglée</h2>
       <p>
-        On prépare une fois pour toutes trois à six durées, chacune avec son
-        pictogramme : ce qui vient après l'attente. Ensuite, il suffit
-        d'appuyer dessus.
+        Indiquez une durée et ce qui vient après. L’image est facultative.
+        Vous pourrez afficher jusqu’à six minuteurs.
       </p>
       <button type="button" class="btn-principal" id="btn-regler-vide"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-reglage"></use></svg>Régler les durées</button>
     </div>
@@ -183,7 +183,7 @@
     <footer class="appfoot" id="appfoot">
       <p>
         <strong>Time'On</strong> — minuteur visuel libre d'accès. Rien à
-        installer, aucun compte, aucune donnée qui sort de l'appareil.
+        installer, aucun compte. Les activités et la journée restent dans ce navigateur.
       </p>
       <p>
         Pictogrammes : Sergio Palao pour
@@ -309,8 +309,9 @@
 <dialog class="panneau" id="reglage" aria-label="Régler les durées">
   <div class="panneau-corps">
     <h2 id="reglage-titre">Les durées</h2>
+    <div class="attente" hidden><span role="alert">Modifications non enregistrées. Elles restent ici jusqu’au rechargement. Vérifiez la mémoire disponible.</span> <button type="button" class="btn">Réessayer</button></div>
     <p class="aide" id="reglage-aide">
-      Trois à six durées, réglées une fois pour toutes. Pour chacune : le
+      Une à six durées au choix. Pour chacune : le
       pictogramme de ce qui vient après, un mot, la durée, et le signal de fin.
     </p>
 
@@ -389,7 +390,7 @@
 <dialog class="panneau" id="choix-picto" aria-label="Choisir un pictogramme">
   <div class="panneau-corps">
     <h2>Choisir un pictogramme</h2>
-    <p class="aide">Un mot, et la banque ARASAAC propose ses pictogrammes.</p>
+    <p class="aide">Le mot recherché est envoyé à ARASAAC. Évitez les noms et adresses.</p>
 
     <form class="recherche" id="form-recherche">
       <label class="pour-lecteur" for="mot-recherche">Mot à chercher</label>
@@ -413,6 +414,7 @@
 <dialog class="panneau" id="composer" aria-label="Composer la journée">
   <div class="panneau-corps">
     <h2>Composer la journée</h2>
+    <div class="attente" hidden><span role="alert">Modifications non enregistrées. Elles restent ici jusqu’au rechargement. Vérifiez la mémoire disponible.</span> <button type="button" class="btn">Réessayer</button></div>
     <p class="aide">
       Les étapes, dans l'ordre. On les prend parmi les activités préparées, et
       la même activité peut revenir plusieurs fois dans une journée.
@@ -437,12 +439,12 @@
   </div>
 </dialog>
 
-<script src="js/arasaac.js?v=8"></script>
-<script src="js/memoire.js?v=8"></script>
-<script src="js/signal.js?v=8"></script>
-<script src="js/minuteur.js?v=8"></script>
-<script src="js/reglage.js?v=8"></script>
-<script src="js/journee.js?v=8"></script>
-<script src="js/app.js?v=8"></script>
+<script src="js/arasaac.js?v=9"></script>
+<script src="js/memoire.js?v=9"></script>
+<script src="js/signal.js?v=9"></script>
+<script src="js/minuteur.js?v=9"></script>
+<script src="js/reglage.js?v=9"></script>
+<script src="js/journee.js?v=9"></script>
+<script src="js/app.js?v=9"></script>
 </body>
 </html>
