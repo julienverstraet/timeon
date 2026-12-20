@@ -134,7 +134,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
-html, body { height: 100%; }
+html { min-height: 100%; }
 
 body {
   margin: 0;
@@ -146,7 +146,8 @@ body {
   -webkit-font-smoothing: antialiased;
   /* La page ne défile jamais horizontalement : sur un téléphone, un
      glissement latéral involontaire déplacerait tout l'écran. */
-  overflow-x: hidden;
+  overflow-x: clip;
+  min-height: 100svh;
   padding-left: var(--safe-gauche);
   padding-right: var(--safe-droite);
 
@@ -209,6 +210,9 @@ button, a, label {
    hors de la zone du pouce. */
 
 .entete {
+  position: sticky;
+  top: 0;
+  z-index: 3;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -381,6 +385,7 @@ main { display: block; }
 
 #ecran-minuteur {
   min-height: 100svh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1113,3 +1118,14 @@ button.etape-tuile:active { transform: scale(0.98); }
 .attente span { flex:1 1 190px; }
 .panneau .attente { position:sticky; top:0; z-index:2; margin-bottom:12px; }
 body[data-ecran="minuteur"] main > .attente { display:none; }
+
+/* En paysage court, le bouton d'arrêt reste à côté du minuteur. */
+@media (orientation: landscape) and (max-height: 560px) {
+  #ecran-minuteur {
+    flex-direction: row;
+    padding-block: calc(var(--safe-haut) + 8px) calc(var(--safe-bas) + 8px);
+  }
+  .cadran-zone { min-width: 0; gap: 5px; }
+  .cadran { width: min(45vw, 56svh, 300px); }
+  #ecran-minuteur .bas { width: min(32vw, 240px); padding: 0; }
+}

@@ -109,11 +109,28 @@
 
   /* ============ Écran du minuteur ============ */
 
+  // Un seul défilement pour toute la page. Les panneaux et le zoom
+  // au doigt restent indépendants de la position de l'accueil.
+  function retourHaut() {
+    var vue = window.visualViewport;
+    if ((vue && Math.abs(vue.scale - 1) > 0.01) || document.querySelector('dialog[open]')) return;
+    if (window.scrollY || window.scrollX) window.scrollTo(0, 0);
+  }
+  var apresRotation;
+  function rotation() {
+    clearTimeout(apresRotation);
+    apresRotation = setTimeout(retourHaut, 350);
+  }
+  window.addEventListener('orientationchange', rotation);
+  var portrait = window.matchMedia('(orientation: portrait)');
+  if (portrait.addEventListener) portrait.addEventListener('change', rotation);
+
   function montrerEcran(nom) {
     document.body.dataset.ecran = nom;
     $('ecran-accueil').hidden = nom !== 'accueil';
     $('ecran-journee').hidden = nom !== 'journee';
     $('ecran-minuteur').hidden = nom !== 'minuteur';
+    retourHaut();
   }
 
   /* La bande d'accès à la journée, en tête de l'accueil. Elle dit aussi où
