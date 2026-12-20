@@ -88,7 +88,7 @@
     osc.type = 'sine';
     osc.frequency.value = frequence;
     gain.gain.setValueAtTime(0.0001, depart);
-    gain.gain.linearRampToValueAtTime(volume, depart + 0.08);
+    gain.gain.linearRampToValueAtTime(volume * Number(Memoire.lire("volume","65")) / 100, depart + 0.08);
     gain.gain.exponentialRampToValueAtTime(0.0001, depart + duree);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -108,9 +108,9 @@
   }
 
   function jouer(type) {
-    if (type === 'son') {
+    if (type === 'son' || type === 'lesdeux') {
       sonDoux();
-    } else if (type === 'vibration' && vibrationPossible()) {
+    } if ((type === 'vibration' || type === 'lesdeux') && vibrationPossible()) {
       /* Deux impulsions brèves séparées d'une pause : reconnaissable sans
          être insistant. Refusé si la page n'a pas le focus — on n'en fait
          pas un cas d'erreur. */

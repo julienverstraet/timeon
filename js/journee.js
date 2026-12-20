@@ -30,8 +30,7 @@
      Une étape ne garde qu'un renvoi, jamais une copie : l'identifiant est
      stable, et c'est lui qui fait foi. Renommer une activité ou changer son
      pictogramme se voit donc aussitôt dans la journée, sans rien recomposer. */
-  function resoudre(e) {
-    var biblio = Memoire.durees();
+  function resoudre(e, biblio = Memoire.durees()) {
     for (var i = 0; i < biblio.length; i++) {
       if (biblio[i].id === e.ref) return biblio[i];
     }
@@ -77,12 +76,12 @@
     var vide = document.createElement('span');
     vide.className = classe;
     vide.dataset.vide = 'oui';
-    vide.textContent = a.mot ? 'sans pictogramme' : 'étape sans nom';
+    vide.textContent = a.mot ? '' : 'étape sans nom';
     return vide;
   }
 
-  function faireEtape(e, rang, estCourante, tete) {
-    var a = resoudre(e);
+  function faireEtape(e, rang, estCourante, tete, activites) {
+    var a = resoudre(e,activites);
 
     var li = document.createElement('li');
     li.className = 'etape';
@@ -167,9 +166,11 @@
     /* Un seul geste pour revoir la journée entière, et seulement à la fin. */
     $('btn-revoir-tout').hidden = !(etapes.length > 0 && !r.length);
 
+    if(Memoire.lire('court','0')==='1') r=r.slice(0,2);
+    const activites=r.length?Memoire.durees():[];
     r.forEach(function (e, i) {
       var rang = i === 0 ? 'maintenant' : (i === 1 ? 'apres' : 'suite');
-      hote.appendChild(faireEtape(e, rang, i === 0, i === 2));
+      hote.appendChild(faireEtape(e, rang, i === 0, i === 2,activites));
     });
   }
 
@@ -234,15 +235,15 @@
 
   /* ---- Composer la journée ---- */
 
-  function faireLigneComposeur(e, i) {
-    var a = resoudre(e);
+  function faireLigneComposeur(e, i, activites) {
+    var a = resoudre(e,activites);
 
     var ligne = document.createElement('div');
     ligne.className = 'ligne';
 
     var vue = document.createElement('span');
     vue.className = 'etape-vignette';
-    vue.appendChild(vignette(a, 'etape-vignette-img'));
+    if(a.picto) vue.appendChild(vignette(a, 'etape-vignette-img')); else vue.textContent=i+1;
     ligne.appendChild(vue);
 
     var nom = document.createElement('div');
@@ -272,7 +273,7 @@
     }, 'effacer');
     retirer.classList.add('btn-retirer');
     actions.appendChild(retirer);
-    ligne.appendChild(actions);
+    ligne.appendChild(actions); Pratique.glisser(vue,i,etapes,()=>{enregistrer();dessinerComposeur();});
 
     return ligne;
   }
@@ -297,9 +298,9 @@
     biblio.forEach(function (a) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.appendChild(vignette(a, a.picto ? '' : 'sans-image'));
+      if(a.picto)b.appendChild(vignette(a,''));
       var nom = document.createElement('span');
-      nom.textContent = a.mot || 'sans nom';
+      nom.textContent = a.mot || (a.ms ? Minuteur.texte(a.ms) : 'Sans nom');
       b.appendChild(nom);
       b.setAttribute('aria-label',
         'Ajouter ' + (a.mot || 'une activité sans nom') + ' à la journée');
@@ -325,8 +326,9 @@
   function dessinerComposeur() {
     var hote = $('composer-etapes');
     hote.textContent = '';
-    etapes.forEach(function (e, i) { hote.appendChild(faireLigneComposeur(e, i)); });
-    dessinerPalette();
+    const activites=Memoire.durees();
+    etapes.forEach(function (e, i) { hote.appendChild(faireLigneComposeur(e, i,activites)); });
+    Pratique.modeles(etapes,e=>resoudre(e,activites),arr=>{etapes=arr;enregistrer();dessinerComposeur();}); dessinerPalette();
     majNoteComposeur('');
   }
 

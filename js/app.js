@@ -76,11 +76,7 @@
       } else {
         /* Une durée réglée sans pictogramme reste utilisable : mieux vaut un
            bouton qui marche qu'un bouton absent. */
-        var vide = document.createElement('span');
-        vide.className = 'duree-picto';
-        vide.dataset.vide = 'oui';
-        vide.textContent = 'sans pictogramme';
-        b.appendChild(vide);
+        b.appendChild(Pratique.disque());
       }
 
       if (d.mot) {
@@ -103,7 +99,7 @@
     });
 
     var rien = durees.length < Memoire.MIN_DUREES;
-    $('accueil-vide').hidden = !rien;
+    Pratique.rapides(lancer,rien);
     hote.hidden = rien;
   }
 
@@ -155,16 +151,17 @@
     var img = $('cadran-image');
     var sans = $('cadran-sans-picto');
     if (d.picto) {
-      img.src = d.picto;
+      sans.parentNode.hidden=false; img.src = d.picto;
       img.hidden = false;
       sans.hidden = true;
     } else {
       img.removeAttribute('src');
       img.hidden = true;
-      sans.textContent = d.mot || 'après';
+      sans.textContent = d.mot ? (d.mot.length<=12?d.mot:'') : Minuteur.texte(d.ms);
+      sans.parentNode.hidden=!!d.mot && d.mot.length>12;
       sans.hidden = false;
     }
-    $('cadran-mot').textContent = d.mot || '';
+    $('cadran-mot').textContent = d.picto || d.mot.length>12 ? d.mot : '';
     $('cadran').setAttribute('aria-label',
       d.mot ? 'Minuteur : ' + d.mot : 'Minuteur');
   }
@@ -240,7 +237,7 @@
 
      Lancé depuis l'accueil, le minuteur ramène à l'accueil. */
   function revenir() {
-    Minuteur.arreter();
+    Pratique.sortir(); Minuteur.arreter();
     Minuteur.rendreVerrou();
     $('ecran-minuteur').dataset.etat = 'marche';
     $('cadran-fini').hidden = true;
@@ -273,7 +270,7 @@
     /* On cherche dans toute la bibliothèque, pas seulement dans ce que
        l'accueil montre : la journée peut lancer une activité qui est au-delà
        des six premières, et un rechargement ne doit pas la perdre. */
-    var d = Memoire.durees().filter(function (x) { return x.id === ec.id; })[0];
+    var d = Pratique.direct(ec.id) || Memoire.durees().filter(function (x) { return x.id === ec.id; })[0];
     /* Un horodatage déjà passé veut dire que l'attente s'est terminée pendant
        que la page était fermée. On ne rejoue pas une fin d'il y a une heure :
        on repart de l'accueil. */
@@ -298,12 +295,12 @@
     Minuteur.quand(
       function (reste, msRestant) {
         $('cadran').style.setProperty('--reste', reste);
-        if (avecChiffres) $('cadran-chiffres').textContent = Minuteur.chiffres(msRestant);
+        if (avecChiffres) { const txt=Minuteur.chiffres(msRestant); if ($('cadran-chiffres').textContent!==txt) $('cadran-chiffres').textContent=txt; }
       },
       function (d) { etatFini(d); }
     );
 
-    Reglage.brancher();
+    Pratique.init(); Reglage.brancher();
     /* Le seul chemin par lequel l'accueil se remet à jour : on relit tout
        depuis la mémoire, thème compris. « Tout effacer » retire aussi le
        thème, et sans cette relecture l'écran garderait un réglage qui

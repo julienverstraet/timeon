@@ -1129,3 +1129,96 @@ body[data-ecran="minuteur"] main > .attente { display:none; }
   .cadran { width: min(45vw, 56svh, 300px); }
   #ecran-minuteur .bas { width: min(32vw, 240px); padding: 0; }
 }
+
+/* Accueil et configuration rapide */
+#rapide,.infos{max-width:640px;margin:auto;text-align:center}
+#rapide{padding:clamp(12px,7vh,84px) 0 16px}
+#rapide h2{font-size:clamp(22px,4vw,32px);letter-spacing:-.03em;margin:0 0 24px}
+#choix-rapide{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 auto 22px}
+#choix-rapide button{flex-direction:column;background:var(--plateau);border:1px solid var(--ui-bord);border-radius:20px;font-size:clamp(19px,3vw,24px);gap:16px;padding:24px 4px;box-shadow:0 4px 12px #17203b09}
+.mini{display:block;width:clamp(64px,9vw,92px);aspect-ratio:1;border:1px solid var(--ui-bord);border-radius:50%;background:radial-gradient(circle,var(--plateau) 0 36%,transparent 37%),var(--cadran);position:relative}
+.mini:before{content:'';position:absolute;inset:0 auto 50% 49%;width:2px;background:var(--plateau)}
+#btn-regler-vide,#btn-fermer-reglage{background:#6146bb;color:white;border:0;padding:13px 20px}
+.infos{margin-top:30px;font-size:14px;color:var(--ui-texte-doux)}
+.infos .appfoot{margin-top:0}
+summary{cursor:pointer;min-height:44px;padding:12px 0;font-weight:650;touch-action:manipulation}
+.section{border-top:1px solid var(--ui-bord);padding:3px 4px}
+.section[open]{padding-bottom:12px}
+.panneau .aide{color:var(--ui-texte-doux)}
+.panneau-pied{position:sticky;bottom:-16px;background:var(--plateau);padding:10px 0;z-index:1}
+#reglage-lignes .ligne{grid-template-columns:84px minmax(0,1fr);background:var(--fond);border:1px solid var(--ui-bord);padding:14px}
+.ligne-champs{min-width:0;display:grid;grid-template-columns:100%;gap:4px}
+.ligne-champs>*{min-width:0}
+.ligne-champs .champ input,.ligne-champs select{max-width:100%;font-size:16px}
+.ligne-champs .champ-mot{grid-row:1}
+.ligne-champs .champ-sans{grid-row:2}
+.ligne-champs .plus{border-top:1px solid var(--ui-bord)}
+.ligne-champs summary{font-size:15px;color:var(--ui-texte-doux)}
+.ligne-champs .champ-nombre{display:inline-flex;margin:0 8px 8px 0}
+.raccourcis,.outils,.volume{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+.raccourcis .btn{flex:1;padding:6px 3px;white-space:nowrap;min-width:53px;font-size:15px}
+.raccourcis [aria-pressed=true]{color:white;background:#6146bb;border-color:#6146bb}
+.plus .ligne-actions{margin-top:12px}
+.btn,.interrupteur{min-height:44px}
+#reglage-lignes .replie{display:block;padding:0}
+.replie>:not(.titre-ligne){display:none}
+.titre-ligne{width:100%;justify-content:space-between;overflow-wrap:anywhere;border:0;background:transparent}
+.ligne-picto{border-radius:50%;border:10px solid var(--cadran);font-size:12px}
+.ligne-picto img{padding:9px}
+.ligne-picto .ico{margin:0;width:22px}
+#carre{width:min(230px,100%);display:block;margin:10px auto;touch-action:none;cursor:move}
+#recadrer{text-align:center}
+#nom-modele{min-width:0;width:55%;font-size:16px;border:1px solid var(--ui-bord);border-radius:10px;color:inherit;background:var(--fond);padding:11px}
+#resume{display:flex;gap:10px;overflow-x:auto;margin-bottom:12px}
+#resume span{display:grid;place-items:center;flex:none;max-width:112px;overflow-wrap:anywhere;font-weight:600;padding:10px;border-radius:12px;background:var(--fond)}
+#resume img{width:58px;height:58px;object-fit:contain}
+.poignee{touch-action:none;cursor:grab}
+.poignee:after{content:'⠿';display:block}
+.depot{outline:3px solid var(--cadran)}
+#indice{position:fixed;bottom:18%;left:50%;transform:translateX(-50%);background:var(--ui-texte);color:var(--fond);padding:12px;border-radius:12px;pointer-events:none;z-index:9;white-space:nowrap}
+.maintien{outline:3px solid var(--cadran)}
+#ecran-minuteur .bas{display:flex;align-items:center;gap:10px;padding-top:0}
+#plein{flex:none}
+.cadran-centre{inset:24%}
+.cadran-centre .sans-picto{font-size:clamp(15px,3vw,28px);overflow-wrap:anywhere;max-width:100%}
+.cadran-mot:empty{display:none}
+.doux *{transition:none!important;animation:none!important}
+.doux [data-etat=fini] .cadran-centre{inset:24%}
+.doux .duree:active,.doux .etape-tuile:active{transform:none}
+.doux .cadran,.doux .mini{filter:saturate(.8)}
+.etape-rang{text-transform:uppercase;letter-spacing:.025em}
+.etape-picto[data-vide]:empty{display:none}
+.etapes:has(>li:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr));max-width:540px}
+.etapes:has(>li:only-child){grid-template-columns:1fr;max-width:280px}
+@media(min-height:561px){.cadran{width:min(88vw,calc(100svh - 240px),720px)}}
+@media(max-width:600px){
+  #choix-rapide{grid-template-columns:repeat(2,1fr);max-width:380px}
+  #rapide{padding-top:4vh}
+  #reglage-lignes .ligne:not(.replie){display:block;padding:10px}
+  .ligne-picto{margin:0 auto 10px}
+  .raccourcis .btn{font-size:14px}
+  .panneau-pied{bottom:-14px}
+  .btn{padding-inline:10px}
+}
+@media(orientation:landscape) and (max-height:560px){
+  #ecran-minuteur .bas{flex-direction:column}
+  #rapide{padding:0}
+  #choix-rapide{grid-template-columns:repeat(4,1fr);margin-bottom:8px}
+  #choix-rapide button{padding:10px 0;gap:6px}
+  #rapide h2{margin-bottom:10px}
+  .mini{width:48px}
+}
+
+.ligne-champs{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.ligne-champs>*{grid-column:1/-1}
+.ligne-champs .precision{grid-column:1}
+.ligne-champs .apercu{grid-column:2;min-height:44px;background:transparent;border:0;color:var(--etape-texte)}
+.ligne-champs:has(.precision[open]) .precision{grid-column:1/-1}
+.etape-vignette.poignee{font-size:20px;font-weight:bold;color:var(--sur-picto);position:relative}
+.poignee:after{position:absolute;bottom:2px;right:2px;background:white;border-radius:4px;padding-inline:3px}
+.exemple[open]{display:flex;flex-direction:column;align-items:center;padding:20px;text-align:center;overflow:auto}
+.exemple .cadran{flex:none;width:min(64vw,48svh,310px)}
+.exemple .sans-picto{font-size:17px}
+.palette button{justify-content:center;min-height:56px;overflow-wrap:anywhere}
+#reglage .ligne-picto{grid-row:1}
+@media(max-width:370px){.lien-compass span{display:none}.raccourcis{gap:4px}.raccourcis .btn{min-width:47px;font-size:13px}}

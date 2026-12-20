@@ -128,7 +128,7 @@
     var fin = debut + duree.ms;
     etat = { duree: duree, debut: debut, fin: fin };
     Memoire.noterEnCours(duree.id, debut, fin, depuis);
-    Signal.preparer(duree.signal === 'son');
+    Signal.preparer(duree.signal === 'son' || duree.signal === 'lesdeux');
     /* Une fin précédente a pu programmer le relâchement du verrou d'écran
        dans cinq minutes. On l'annule : sans cela, enchaîner une étape sur la
        suivante laisserait une minuterie qui éteindrait l'écran en plein
@@ -146,7 +146,7 @@
      refuserait. Il sera pris au premier retour au premier plan. */
   function reprendre(duree, debut, fin) {
     etat = { duree: duree, debut: debut, fin: fin };
-    Signal.preparer(duree.signal === 'son');
+    Signal.preparer(duree.signal === 'son' || duree.signal === 'lesdeux');
     demarrerHorloge();
   }
 

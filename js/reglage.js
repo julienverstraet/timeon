@@ -64,6 +64,7 @@
     ];
     /* La vibration n'existe pas sur iPhone : on masque l'option là où l'API
        est absente, plutôt que de proposer un réglage sans effet. */
+    if (Signal.vibrationPossible()) opts.push({v:'lesdeux',t:'Son et vibration'});
     if (Signal.vibrationPossible()) opts.push({ v: 'vibration', t: 'vibration' });
     /* Cas rare : une valeur enregistrée du temps où l'API existait encore.
        On la montre telle quelle plutôt que d'afficher autre chose que ce qui
@@ -85,17 +86,17 @@
     btnPicto.setAttribute('aria-label', nomDuPicto(d.mot));
     dessinerPicto(btnPicto, d);
     btnPicto.addEventListener('click', function () {
-      ouvrirChoixPicto(function (dataUri, pictoId, motTrouve) {
+      $('mot-recherche').value=d.mot; ouvrirChoixPicto(function (dataUri, pictoId, motTrouve) {
         d.picto = dataUri;
         d.pictoId = pictoId;
         if (!d.mot && motTrouve) {
           d.mot = motTrouve;
           var champ = ligne.querySelector('.champ-mot input');
-          if (champ) champ.value = d.mot;
+          if (champ) champ.value = d.mot; btnPicto.setAttribute('aria-label',nomDuPicto(d.mot));
         }
         dessinerPicto(btnPicto, d);
         enregistrer();
-      });
+      }, d.picto);
     });
     ligne.appendChild(btnPicto);
 
@@ -142,11 +143,8 @@
     var blocSignal = champChoix('Signal de fin', optionsSignal(d.signal), d.signal, function (v) {
       d.signal = v;
       enregistrer();
-      /* Faire entendre le signal choisi au moment où on le choisit : c'est le
-         seul moyen de savoir ce qu'il vaut avant de s'en servir, et le clic
-         est bien le geste que le navigateur attend pour autoriser le son. */
-      Signal.preparer(v === 'son');
-      Signal.jouer(v);
+      // L’écoute est volontaire.
+
     });
     champs.appendChild(blocSignal);
 
@@ -200,14 +198,14 @@
     actions.appendChild(bouton('Descendre', i === liste.length - 1, function () { deplacer(i, 1); }, 'descendre'));
 
     var retirer = bouton('Retirer', false, function () {
-      liste.splice(i, 1);
+      if(!confirm('Retirer cette activité ?')) return; liste.splice(i, 1);
       enregistrer();
       rendre();
     }, 'effacer');
     retirer.classList.add('btn-retirer');
     actions.appendChild(retirer);
 
-    ligne.appendChild(actions);
+    Pratique.equiper(ligne,d,i,liste,actions,blocSignal,plafond,()=>{enregistrer();rendre();});
     return ligne;
   }
 
@@ -222,7 +220,7 @@
       /* Une image au-dessus du mot, même ici : la tuile vide doit se
          reconnaître sans être lue. */
       btn.appendChild(icone('image'));
-      btn.appendChild(document.createTextNode('Choisir un pictogramme'));
+      btn.appendChild(document.createTextNode('Image'));
     }
   }
 
@@ -314,7 +312,7 @@
     if (j < 0 || j >= liste.length) return;
     var tmp = liste[i];
     liste[i] = liste[j];
-    liste[j] = tmp;
+    liste[j] = tmp; Pratique.index=j;
     enregistrer();
     rendre();
   }
@@ -322,8 +320,9 @@
   function rendre() {
     var hote = $('reglage-lignes');
     hote.textContent = '';
-    liste.forEach(function (d, i) { hote.appendChild(faireLigne(d, i)); });
+    liste.forEach(function (d, i) { hote.appendChild(faireLigne(d, i)); }); Pratique.deplier(hote);
     $('btn-ajouter').disabled = liste.length >= plafond();
+    $('btn-ajouter').hidden=liste.length===1 && !Memoire.durees().length;
     majAide();
     majNote('');
   }
@@ -344,11 +343,7 @@
     $('reglage').setAttribute('aria-label', journee ? 'Régler les activités' : 'Régler les durées');
     $('btn-reglage').setAttribute('aria-label', journee ? 'Régler les activités' : 'Régler les durées');
 
-    $('reglage-aide').textContent = journee
-      ? 'Les activités, réglées une fois pour toutes. Pour chacune : le pictogramme, '
-        + 'un mot, la durée — ou aucune —, et le signal de fin. Celles qui ont une durée '
-        + 'deviennent les boutons de l\u2019accueil ; toutes peuvent servir d\u2019étape dans la journée.'
-      : 'Commencez par une durée. Vous pouvez en afficher jusqu’à six. Ajoutez un mot et, si vous le souhaitez, une image de la suite.';
+    $('suite').hidden=!journee; $('reglage-aide').textContent = 'Choisissez une durée ou ajoutez une image. Enregistrement automatique.';
   }
 
   function majNote(message) {
@@ -373,24 +368,23 @@
           + 'et la mémoire du navigateur n\u2019est pas sans fond.'
         : 'Six durées au maximum : au-delà, les boutons de l\u2019accueil deviennent trop petits pour un geste imprécis.';
     }
-    if (!texte && !liste.length) {
-      texte = sequenceActive() ? 'Ajoutez une première activité.' : 'Ajoutez une première durée.';
-    }
+
     n.textContent = texte || '';
     n.hidden = !texte;
   }
 
   function enregistrer() {
     Memoire.enregistrerDurees(liste);
-    surChangement(liste);
+    $('btn-ajouter').hidden=false;
+    // Le panneau masque les écrans. Leur rendu se fait à sa fermeture.
   }
 
   /* ---- Choix d'un pictogramme ---- */
 
   var retourChoix = null;
 
-  function ouvrirChoixPicto(callback) {
-    retourChoix = callback;
+  function ouvrirChoixPicto(callback,image) {
+    retourChoix = callback; Pratique.photo(callback, !!image);
     $('resultats').textContent = '';
     $('etat-recherche').textContent = '';
     $('choix-picto').showModal();
@@ -446,11 +440,11 @@
 
   async function prendre(p, bouton) {
     var etat = $('etat-recherche');
-    bouton.disabled = true;
+    var cible=retourChoix; bouton.disabled = true;
     etat.textContent = 'Enregistrement du pictogramme…';
     try {
       var dataUri = await Arasaac.versDataUri(p.id);
-      if (retourChoix) retourChoix(dataUri, p.id, p.keyword || '');
+      if (retourChoix !== cible || !$('choix-picto').open) return; cible(dataUri, p.id, p.keyword || '');
       $('choix-picto').close();
     } catch (e) {
       etat.textContent = 'Ce pictogramme n\u2019a pas pu être enregistré. Essayez-en un autre.';
@@ -462,7 +456,7 @@
 
   function ouvrir() {
     liste = Memoire.durees();
-    if (!liste.length) ajouter();
+    Pratique.ouvrir(); if (!liste.length) ajouter();
     rendre();
     $('opt-sequence').checked = sequenceActive();
     $('opt-chiffres').checked = Memoire.lire('chiffres', '0') === '1';
@@ -484,7 +478,7 @@
       mot: '',
       picto: '',
       pictoId: 0,
-      ms: 10 * 60000,       // dix minutes : une durée de départ plausible, à ajuster
+      ms: 5 * 60000,
       signal: 'silence'
     });
   }
@@ -498,7 +492,8 @@
       alertes.forEach(function (el) { el.hidden = !enAttente; });
     });
     $('btn-ajouter').addEventListener('click', function () {
-      ajouter();
+      if (liste.length===1 && !Memoire.durees().length) liste=[];
+      Pratique.index=liste.length; ajouter();
       enregistrer();
       rendre();
     });
@@ -546,8 +541,7 @@
         rangerEffacement();
         return;
       }
-      liste = [];
-      ajouter();
+      Pratique.ouvrir(); liste = [];
       rendre();
       $('opt-chiffres').checked = false;
       $('opt-sequence').checked = false;

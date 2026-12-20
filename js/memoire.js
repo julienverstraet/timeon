@@ -99,7 +99,7 @@
       if (ms > 6 * 3600 * 1000) ms = 6 * 3600 * 1000;    // garde-fou : six heures
     }
 
-    var signal = (d.signal === 'son' || d.signal === 'vibration') ? d.signal : 'silence';
+    var signal = (d.signal === 'lesdeux' || d.signal === 'son' || d.signal === 'vibration') ? d.signal : 'silence';
     return {
       id: typeof d.id === 'string' && d.id ? d.id : identifiant(),
       mot: typeof d.mot === 'string' ? d.mot.slice(0, 40) : '',
