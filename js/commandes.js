@@ -6,6 +6,7 @@ const Commandes=(()=>{
     pair:'M2 5h8v14H2ZM14 5h8v14h-8Z',
     silent:'M3 9h4l5-5v16l-5-5H3ZM16 9l6 6m-6 0 6-6',
     vibration:'M7 4h10v16H7ZM4 8v8m16-8v8M1 10v4m22-4v4',
+    home:'M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9',
     day:'M5 5h14q2 0 2 2v13H3V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18M7 14h2m4 0h3m-9 3h2',
     timer:'M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM9 2h6m-3 0v4m6 2 2-2m-8 8 3-4',
     settings:'M9 5l1-3h4l1 3 3 1 2-1 2 4-2 2v2l2 2-2 4-3-1-2 1-1 3h-4l-1-3-2-1-3 1-2-4 2-2v-2L2 9l2-4 3 1ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
@@ -37,14 +38,15 @@ const Commandes=(()=>{
     digits:'M2 5h20v14H2ZM6 10l2-1v6m5-6h4v3h-4v3h4',
     disc:'M12 3a9 9 0 1 0 9 9h-9ZM16 3v5h5q-1-4-5-5Z',
     morning:'M2 17h20M6 17a6 6 0 0 1 12 0M12 3v4M4 7l2 2m14-2-2 2M6 21h12',
+    moon:'M20.8 14.3A9.2 9.2 0 0 1 9.7 3.2a9.3 9.3 0 1 0 11.1 11.1Z',
     sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1'
   };
   const names={
-    day:['Ma journée'],timer:['Minuteur','Avec minuteur','Autre durée','Minutes','Secondes'],
+    home:['Retour à l’accueil'],day:['Ma journée'],timer:['Minuteur','Avec minuteur','Autre durée','Minutes','Secondes'],
     settings:['Réglages'],sliders:['Options','•••','Affichage et son'],screen:['⛶'],
     lock:['Accompagnant','Protéger les commandes'],finger:['Maintenir 2 secondes'],
     play:['Démarrer','Reprendre','Commencer'],pause:['Pause'],stop:['Arrêter'],skip:['Passer cette étape'],
-    check:['Terminé','Valider','Confirmer'],next:['Après →','Suite'],back:['← Retour','Retour','← Avant'],
+    check:['Terminé','Valider','Confirmer'],next:['Après →','Suite'],back:['Étape précédente','← Retour','Retour','← Avant'],
     undo:['Annuler'],restart:['Recommencer','Revoir la journée','Reprendre depuis le début','Réessayer'],
     plus:['+ Créer','+ Créer un minuteur','+ Nouvelle activité','Ajouter','+ 1 min'],minus:['− 1 min'],
     close:['Fermer','×'],insert:['Insérer avant'],append:['Ajouter à la suite'],

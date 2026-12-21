@@ -71,9 +71,19 @@ function manage(){
 function advance(){cursor++;showDay()}
 function showDay(){
   if(cursor>=steps.length){
-    view('show',box('center',picture(library[baseCount-1]),heading('Journée terminée'),
-      btn('Revoir la journée',()=>{cursor=0;showDay()},'primary'),btn('Retour',()=>{cursor--;showDay()})));
-    $('tools').replaceChildren(btn('Accompagnant',()=>unlock(()=>edit()),'flat'));return;
+    const home=btn('Retour à l’accueil',()=>unlock(()=>{
+      cursor=0;
+      previous=null;
+      edit();
+      window.scrollTo(0,0);
+      $('day').focus({preventScroll:true});
+    }),'primary');
+    view('show',box('center end-day',picture(library[baseCount-1]),heading('Journée terminée'),
+      home,btn('Revoir la journée',()=>{cursor=0;showDay()}),
+      btn('Étape précédente',()=>{cursor--;showDay()},'flat')));
+    $('tools').replaceChildren();
+    window.scrollTo(0,0);
+    return;
   }
   const a=steps[cursor], cards=box('cards');
   const visible=steps.slice(cursor,mode?cursor+mode:undefined);
@@ -87,4 +97,4 @@ function showDay(){
   view('show',box('line progress',back,el('strong','','Étape '+(cursor+1)+' sur '+steps.length)),cards);
   window.scrollTo(0,0);
 }
-edit();
+quick();

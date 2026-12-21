@@ -13,6 +13,21 @@ function box(cls,...children){
   n.append(...children);
   return n;
 }
+const systemTheme=window.matchMedia('(prefers-color-scheme: dark)');
+function setTheme(dark){
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  const button=$('theme');
+  button.replaceChildren(Commandes.icon(dark?'sun':'moon'));
+  button.title=dark?'Passer au thème clair':'Passer au thème sombre';
+  button.setAttribute('aria-label',button.title);
+}
+function followTheme(){setTheme(systemTheme.matches)}
+followTheme();
+systemTheme.addEventListener('change',followTheme);
+$('theme').onclick=()=>{
+  systemTheme.removeEventListener('change',followTheme);
+  setTheme(document.documentElement.dataset.theme!=='dark');
+};
 for(const id of ['day','quick','about'])Commandes.mark($(id),$(id).textContent);
 function btn(label,fn,cls='',symbol){
   const b=el('button',cls,label);

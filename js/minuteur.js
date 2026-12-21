@@ -88,7 +88,10 @@ function tick(){
   const left=paused??(end-Date.now());
   if(left<=0){
     closePanel();stopClock();if(left>-3000)Signal.jouer(sound);
-    if(day)cursor++;
+    if(day){
+      cursor++;
+      if(cursor>=steps.length)return showDay();
+    }
     view('show',box('center',picture(a),heading('Terminé'),btn(day?'Suite':'Retour',day?showDay:quick,'primary')));
     $('tools').replaceChildren();return;
   }
