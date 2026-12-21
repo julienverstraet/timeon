@@ -64,7 +64,6 @@ function view(id,...nodes){
   }
   main.replaceChildren(...nodes);
   $('status').textContent='';
-  document.querySelector('.brand').tabIndex=reading?-1:0;
 }
 function unlock(fn){
   if(!protectedMode)return fn();
@@ -96,7 +95,6 @@ $('about').onclick=()=>openPanel('Time’On',
   el('p','','Les activités, les images et les réglages restent en mémoire jusqu’au rechargement. Les pictogrammes sont chargés depuis ARASAAC. La recherche transmet les mots saisis à ce service.'),
   el('p','','Pictogrammes ARASAAC · Sergio Palao, gouvernement d’Aragon · CC BY-NC-SA.'),
   Object.assign(el('a','','Consulter ARASAAC'),{href:'https://arasaac.org',target:'_blank',rel:'noopener'}));
-document.querySelector('.brand').onclick=e=>{if(document.body.classList.contains('reading'))e.preventDefault()};
 window.addEventListener('pagehide',e=>{
   if(e.persisted)document.body.hidden=true;
 });

@@ -27,7 +27,25 @@ nav{gap:4px}nav button{color:var(--muted)}
 main{max-width:1180px;width:95%;margin:clamp(14px,3vh,36px) auto}
 footer{justify-content:center;color:var(--muted);font-size:.87rem;padding:0 12px 12px;text-align:center}
 .reading :is(nav,footer){display:none}
-.reading .brand{pointer-events:none}
+.header-actions,.lien-compass{display:flex;align-items:center;gap:8px}
+.lien-compass{white-space:nowrap;min-height:44px;padding:6px 11px 6px 7px;border:2px solid var(--edge);border-radius:12px;background:var(--paper);color:var(--muted);font-size:15px;font-weight:600;text-decoration:none}
+.lien-compass:hover{border-color:var(--accent)}
+.lien-compass svg{width:24px;height:24px}
+.reading .lien-compass{display:none}
+@media(max-width:850px) and (min-width:761px){
+ header{padding-inline:2%;gap:5px}
+ nav button,#tools button{padding-inline:8px}
+}
+@media(max-width:410px){
+ .header-actions{gap:2px}
+ .lien-compass{font-size:14px;gap:4px;padding-inline:5px}
+ .lien-compass svg{width:21px;height:21px}
+ body:not(.reading) #tools button.flat{padding-inline:5px;gap:4px;font-size:14px}
+}
+@media(max-width:355px){
+ header .brand{font-size:1.04rem;gap:4px}
+ header .brand svg{width:26px}
+}
 .line{justify-content:space-between}
 .line>h1{margin-right:auto}
 .actions{flex-wrap:wrap;justify-content:center}
