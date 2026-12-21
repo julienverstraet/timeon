@@ -17,7 +17,8 @@ const systemTheme=window.matchMedia('(prefers-color-scheme: dark)');
 function setTheme(dark){
   document.documentElement.dataset.theme=dark?'dark':'light';
   const button=$('theme');
-  button.replaceChildren(Commandes.icon(dark?'sun':'moon'));
+  $('icone-soleil').toggleAttribute('hidden',!dark);
+  $('icone-lune').toggleAttribute('hidden',dark);
   button.title=dark?'Passer au thème clair':'Passer au thème sombre';
   button.setAttribute('aria-label',button.title);
 }
@@ -28,7 +29,7 @@ $('theme').onclick=()=>{
   systemTheme.removeEventListener('change',followTheme);
   setTheme(document.documentElement.dataset.theme!=='dark');
 };
-for(const id of ['day','quick','about'])Commandes.mark($(id),$(id).textContent);
+for(const id of ['day','quick'])Commandes.mark($(id),$(id).textContent);
 function btn(label,fn,cls='',symbol){
   const b=el('button',cls,label);
   if(label)Commandes.mark(b,label,symbol);
@@ -105,11 +106,6 @@ function options(){
 }
 $('day').onclick=()=>edit();
 $('quick').onclick=()=>quick();
-$('about').onclick=()=>openPanel('Time’On',
-  el('p','','Conçu par Julien, éducateur spécialisé, avec Claude et ChatGPT.'),
-  el('p','','Les activités, les images et les réglages restent en mémoire jusqu’au rechargement. Les pictogrammes sont chargés depuis ARASAAC. La recherche transmet les mots saisis à ce service.'),
-  el('p','','Pictogrammes ARASAAC · Sergio Palao, gouvernement d’Aragon · CC BY-NC-SA.'),
-  Object.assign(el('a','','Consulter ARASAAC'),{href:'https://arasaac.org',target:'_blank',rel:'noopener'}));
 window.addEventListener('pagehide',e=>{
   if(e.persisted)document.body.hidden=true;
 });
