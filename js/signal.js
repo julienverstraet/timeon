@@ -49,9 +49,7 @@
     armerGeste();
   }
 
-  /* Un cas que le départ normal ne couvre pas : la page est rechargée alors
-     que le minuteur tournait déjà, et il est repris sans qu'on ait appuyé sur
-     quoi que ce soit. Le navigateur garde alors le son endormi, faute de
+  /* Le navigateur garde alors le son endormi, faute de
      geste. On le réveille au premier contact avec la page, quel qu'il soit —
      un simple appui sur le disque suffit.
 
@@ -88,7 +86,7 @@
     osc.type = 'sine';
     osc.frequency.value = frequence;
     gain.gain.setValueAtTime(0.0001, depart);
-    gain.gain.linearRampToValueAtTime(volume * Number(Memoire.lire("volume","65")) / 100, depart + 0.08);
+    gain.gain.linearRampToValueAtTime(volume * 65 / 100, depart + 0.08);
     gain.gain.exponentialRampToValueAtTime(0.0001, depart + duree);
     osc.connect(gain);
     gain.connect(ctx.destination);

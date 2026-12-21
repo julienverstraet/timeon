@@ -1,12 +1,3 @@
-/* arasaac.js — accès à la banque de pictogrammes ARASAAC.
-
-   Repris et simplifié depuis Pictool : ici on n'a besoin que de chercher un
-   pictogramme au moment du réglage, et de l'enregistrer sur l'appareil. Pas
-   d'export PDF, donc pas de choix de résolution pour l'impression.
-
-   L'API et les images autorisent le CORS (Access-Control-Allow-Origin: *) :
-   aucun serveur intermédiaire n'est nécessaire.
-   Aucune donnée personnelle ne part : uniquement des mots de vocabulaire. */
 (function (global) {
   'use strict';
 
@@ -15,9 +6,6 @@
   var LANG = 'fr';
   var MAX_RESULTS = 24;
 
-  /* 300 px : la plus petite taille publiée par ARASAAC. C'est largement
-     assez pour la tuile centrale du cadran, et c'est ce qui permet de tenir
-     une demi-douzaine de durées dans localStorage (voir versDataUri). */
   var TAILLE = 300;
 
   function imageUrl(id, size) {
@@ -61,7 +49,7 @@
     for (var i = 0; i < endpoints.length; i++) {
       var list = null;
       try {
-        var res = await fetch(endpoints[i], { cache: 'default' });
+        var res = await fetch(endpoints[i], { cache: 'no-store', credentials: 'omit' });
         reached = true;
         if (!res.ok) continue;           // 404 = aucun résultat pour ce mot
         list = await res.json();
@@ -86,45 +74,26 @@
     return out;
   }
 
-  function loadImage(src, crossOrigin) {
-    return new Promise(function (resolve, reject) {
-      var img = new Image();
-      if (crossOrigin) img.crossOrigin = 'anonymous';
-      img.onload = function () { resolve(img); };
-      img.onerror = function () { reject(new Error('Pictogramme non chargé : ' + src)); };
-      img.src = src;
-    });
+  // Partage entre les vues, uniquement pour la durée de la page.
+  const images = new Map();
+  async function load(id) {
+    let response = await fetch(thumbUrl(id), {cache:'no-store', credentials:'omit'});
+    if (response.status===404) response=await fetch(imageUrl(id,500), {cache:'no-store', credentials:'omit'});
+    if (!response.ok) throw Error('Image indisponible');
+    const blob = await response.blob();
+    const src = URL.createObjectURL(blob);
+    const img = new Image();
+    img.src = src;
+    try { await img.decode(); return src; }
+    catch (error) { URL.revokeObjectURL(src); throw error; }
   }
-
-  /* Enregistre le pictogramme sous forme d'image, et non d'identifiant.
-
-     C'est le point qui permet au minuteur de tourner sans réseau : les
-     images ARASAAC viennent d'Internet, mais une fois converties en data URI
-     elles tiennent dans localStorage et ne sont plus jamais redemandées.
-     Un pictogramme en 300 px pèse quelques dizaines de kilo-octets, et
-     localStorage en accepte environ cinq méga-octets : largement de quoi
-     tenir une demi-douzaine de durées.
-
-     Le PNG d'ARASAAC est transparent ; on l'aplatit sur du blanc, parce que
-     le pictogramme est posé sur une tuile blanche dans les deux thèmes — un
-     trait noir sur fond sombre serait illisible. */
-  async function versDataUri(id) {
-    var img = await loadImage(imageUrl(id, TAILLE), true);
-    var canvas = document.createElement('canvas');
-    canvas.width = img.naturalWidth || TAILLE;
-    canvas.height = img.naturalHeight || TAILLE;
-    var ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL('image/png');
+  function image(id) {
+    if (!Number.isSafeInteger(id) || id < 1) return Promise.reject(Error('Identifiant invalide'));
+    if (!images.has(id)) images.set(id,load(id).catch(error=>{
+      images.delete(id);
+      throw error;
+    }));
+    return images.get(id);
   }
-
-  global.Arasaac = {
-    search: search,
-    imageUrl: imageUrl,
-    thumbUrl: thumbUrl,
-    loadImage: loadImage,
-    versDataUri: versDataUri
-  };
+  global.Arasaac = { search, image };
 })(window);

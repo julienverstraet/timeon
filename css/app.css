@@ -1,1224 +1,222 @@
-/* ===========================================================
-   Time'On — feuille de style
-   Troisième application de la suite Com'Pass, après Pictool et Com'On.
-
-   Pensée pour le mobile d'abord : une seule chose à l'écran à la fois,
-   de très grandes cibles, fort contraste, aucune animation inutile.
-   Palette et thème repris de Com'On, pour que les trois applications
-   se ressemblent d'un coup d'œil.
-   =========================================================== */
-
-:root {
-  /* ---- Couleurs propres au minuteur ----
-     Elles ne changent pas avec le thème : le cadran est le repère de
-     l'application, comme les couleurs des cases dans Com'On. Le violet
-     situe Time'On entre Pictool (rose / orange) et Com'On (vert / cyan).
-
-     Le rouge est volontairement exclu : un disque rouge se lit comme une
-     alarme, alors que le temps qui reste n'est pas un danger.
-
-     Le violet est fixe dans les deux thèmes ; c'est la partie vide du disque
-     qui s'adapte, et qui passe au blanc en thème clair. Sans cela, le plein
-     et le vide se rapprochent trop et le contraste tombe sous les 3:1 exigés
-     d'un élément graphique porteur d'information (WCAG 2.2, critère 1.4.11).
-   */
-  --cadran:       #8A7BF0;   /* le temps qui reste */
-  --cadran-vide:  #22303F;   /* le temps écoulé    */
-  --fini-texte:   #8A7BF0;   /* le mot « fini »    */
-  --etape-bord:   #8A7BF0;   /* le contour de « maintenant » */
-  --etape-texte:  #9B8DF3;   /* le mot « maintenant » : plus clair, voir ci-dessous */
-  --etape-fond:   #3A3358;   /* la tuile de « maintenant »   */
-  --marque-1:     #6B4FD0;
-  --marque-2:     #52C6EA;
-  --picto-fond:   #FFFFFF;   /* la tuile sous le pictogramme, dans les deux thèmes */
-
-  --fond:       #1D2733;
-  --plateau:    #2B3847;
-
-  --rayon: 14px;
-  /* Les boutons de durée sont les cibles principales et s'adressent à un
-     geste imprécis : on vise largement au-dessus du minimum WCAG, dans
-     l'ordre de grandeur du --case-min de Com'On. */
-  --case-min: 96px;
-  --gap: 10px;
-
-  /* encoches iPhone / barres système */
-  --safe-haut:   env(safe-area-inset-top, 0px);
-  --safe-bas:    env(safe-area-inset-bottom, 0px);
-  --safe-gauche: env(safe-area-inset-left, 0px);
-  --safe-droite: env(safe-area-inset-right, 0px);
-
-  /* ---- Interface : ces couleurs-là changent avec le thème ---- */
-  --ui-texte:            #F2F6FA;
-  --ui-texte-doux:       #A9BCD2;
-  --ui-texte-faible:     #8FA3BA;
-  --ui-texte-fort:       #C2D2E3;
-  --ui-bord:             #3A4A5E;
-  --ui-bouton:           #42546B;
-  --ui-bouton-bord:      #55687F;
-  --ui-bouton-bord-fort: #8FA8C4;
-  --ui-note:             #FFC56B;
-  --ui-focus:            #FFD400;
-  --voile:               rgba(0, 0, 0, .6);
-
-  --retirer-fond:        #4A2626;
-  --retirer-bord:        #8A4A4A;
-  --retirer-texte:       #FFC9C9;
-
-  /* texte posé sur une couleur vive */
-  --sur-couleur:         #FFFFFF;
-  /* le libellé sous un pictogramme : la tuile reste blanche dans les deux
-     thèmes, donc ce gris foncé convient aux deux */
-  --sur-picto:           #3F5468;
-
-  color-scheme: dark;
+*{box-sizing:border-box}
+:root{font:17px/1.35 "Segoe UI",sans-serif;--bg:#f4f6fb;--paper:#fff;--ink:#22324a;--muted:#536581;--edge:#dce1ec;--accent:#5743ac;--soft:#efedfc;--disc:#7663ce;--empty:#e1e6ef;--danger:#a33645}
+@media(prefers-color-scheme:dark){
+ :root{color-scheme:dark;--bg:#192431;--paper:#243243;--ink:#f4f7ff;--muted:#bccce1;--edge:#435267;--accent:#c6baff;--soft:#39365b;--empty:#101722;--danger:#ffacb4}
+}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input,select,summary{font:inherit;color:inherit;min-height:46px;touch-action:manipulation}
+button,summary{font-weight:600;cursor:pointer}
+button,input,select{background:var(--paper);border:1px solid var(--edge);border-radius:14px;padding:10px 16px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;overflow-wrap:anywhere}
+button:disabled{opacity:.52;cursor:default}
+button:not(:disabled):active,.drop{box-shadow:inset 0 0 0 3px var(--accent)}
+@media(hover:hover){button:not(:disabled):hover{border-color:var(--accent)}}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.primary{background:#5846ad;color:white;border:0;padding:14px 24px;font-weight:700}
+.accent,.count,nav button[aria-pressed=true],.tag{background:var(--soft);color:var(--accent);border-color:transparent}
+.flat,nav button,footer button{border-color:transparent;background:transparent;color:var(--accent)}
+.danger{color:var(--danger)}
+.wide{width:100%}
+.square{width:46px;flex-shrink:0;padding:0}
+header,nav,.brand,.line,.actions,#tools,footer,.row,.change{display:flex;align-items:center;gap:12px}
+header{background:var(--paper);justify-content:space-between;padding:14px max(4%,(100% - 1150px)/2);border-bottom:1px solid var(--edge)}
+.brand{font-size:1.55rem;font-weight:800;letter-spacing:-.05em;color:var(--ink);text-decoration:none;gap:8px}
+.brand svg{width:40px;color:var(--accent)}
+nav{gap:4px}nav button{color:var(--muted)}
+main{max-width:1180px;width:95%;margin:clamp(14px,3vh,36px) auto}
+footer{justify-content:center;color:var(--muted);font-size:.87rem;padding:0 12px 12px;text-align:center}
+.reading :is(nav,footer){display:none}
+.reading .brand{pointer-events:none}
+.line{justify-content:space-between}
+.line>h1{margin-right:auto}
+.actions{flex-wrap:wrap;justify-content:center}
+.stack,dialog[open]{display:flex;flex-direction:column;gap:14px}
+h1,h2,p{margin:0;overflow-wrap:anywhere}
+h1,h2{font-size:clamp(1.25rem,2.4vw,1.65rem);letter-spacing:-.035em}
+.sub{margin:28px 0 12px;font-size:1.13rem}
+small{font-size:.87rem;color:var(--muted);font-weight:400}
+.count{border-radius:24px;padding:4px 11px;font-weight:bold}
+.workspace{display:grid;grid-template-columns: minmax(365px, .87fr) 1.3fr;gap:20px;align-items:start}
+.panel,.stage{background:var(--paper);border-radius:24px;border:1px solid var(--edge);padding:clamp(14px,2vw,26px);box-shadow:0 5px 16px #13245704}
+.panel>.line:first-child{margin-bottom:18px}
+.plan{position:sticky;top:12px;display:flex;flex-direction:column;max-height:calc(100dvh - 24px)}
+.plan>.line{gap:6px}
+.plan h1{margin:0}
+.sequence{overflow:auto;display:flex;flex-direction:column;gap:9px;min-height:96px;padding:4px}
+.empty{border:2px dashed var(--edge);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:36px 12px;gap:14px;color:var(--muted);min-height:44vh}
+.empty strong{color:var(--ink);font-size:1.2rem}
+.empty .picture{width:96px}
+.bottom{margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:12px}
+.library{grid-template-columns:repeat(3,minmax(0,1fr))}
+.times{grid-template-columns:repeat(4,minmax(0,1fr))}
+.bank input{margin-bottom:14px}
+.tile,.model,.text,.change>div{display:flex;flex-direction:column}
+.tile{padding:14px 4px;gap:9px;border-radius:18px;min-height:120px;font-size:clamp(.85rem,1.3vw,1rem)}
+.name{overflow-wrap:anywhere}
+.caps .name{text-transform:uppercase}
+.picture{display:grid;grid-template:100% / 100%;place-items:center;flex:none;width:clamp(60px,5.6vw,84px);aspect-ratio:1;border-radius:12%;background:white}
+.picture img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}
+.row{width:100%;padding:10px;text-align:left;justify-content:flex-start;flex:none}
+.row .picture,.next .picture{width:52px}
+.num,.arrow{color:var(--muted);width:20px;text-align:center}
+.arrow{margin-left:auto;font-size:1.4rem}
+.model{flex:1;align-items:flex-start;text-align:left}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:950px;margin:auto;gap:20px}
+.progress{max-width:950px;margin:0 auto 16px}
+.stage,.center{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;justify-content:center}
+.stage{font-size:1.45rem;justify-content:flex-start}
+.stage:first-child{border:3px solid var(--accent)}
+.stage:only-child{grid-column:1/-1;width:min(100%,520px);justify-self:center}
+.stage .picture,.center>.picture{width:min(26vh,26vw,245px)}
+.stage .primary{margin-top:auto}
+.tag{padding:6px 16px;border-radius:24px;font-weight:bold;font-size:1rem}
+.stage:not(:first-child) .tag{background:var(--bg);color:var(--muted)}
+.center{min-height:64dvh;font-size:1.4rem}
+.mini,.disc{aspect-ratio:1;width:52px;border-radius:50%;background:conic-gradient(var(--disc) var(--angle),var(--empty) 0)}
+.disc{width:min(52dvh,76vw,490px);position:relative}
+.timer .disc>.picture{position:absolute;inset:27%;width:auto;aspect-ratio:auto;border-radius:50%;padding:7%;overflow:hidden;grid-template:100% / 100%}
+.timer .disc>.picture img{width:100%;height:100%}
+.digits{font-size:2rem;font-variant-numeric:tabular-nums}
+.timer{gap:12px}.timer .next .picture{width:48px}
+.next{font-size:1rem;color:var(--muted)}
+dialog{background:var(--paper);color:var(--ink);border:0;border-radius:22px;padding:22px;width:min(94%,510px);max-height:90dvh}
+dialog::backdrop{background:#15223877}
+dialog>*{flex-shrink:0}
+input,select{min-width:0;width:100%}
+input[type=checkbox]{width:26px;height:26px;min-height:0;accent-color:var(--accent)}
+label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}
+label input,label select{max-width:65%}
+.timeFields label{flex:1;flex-direction:column;align-items:start;gap:4px}
+.timeFields input{max-width:none}
+details{border-block:1px solid var(--edge)}
+summary{padding:14px 0;color:var(--accent)}
+details>*:not(summary){margin-bottom:12px;display:flex}
+details .grid{display:grid}
+.preview{justify-content:center;flex-direction:column;align-items:center;gap:12px}
+.change{justify-content:space-around;font-size:1.25rem;text-align:center}
+.change>div{align-items:center;max-width:44%;overflow-wrap:anywhere}
+.old{text-decoration:line-through}
+.hold{touch-action:none;user-select:none;-webkit-touch-callout:none}
+.holding{outline:3px solid var(--accent);outline-offset:3px}
+#status:not(:empty){position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px;border-radius:10px}
+@media(max-width:980px){
+ .workspace{grid-template-columns:minmax(350px,1fr) 1.15fr;gap:12px}
+ .panel{padding:14px}
+ button{padding:9px 11px}
+}
+@media(max-width:760px){
+ :root{font-size:16px}
+ header{flex-wrap:wrap;padding:6px 3%;gap:3px}
+ nav{order:3;flex:0 0 100%}nav button{flex:1}
+ .brand{font-size:1.3rem}.brand svg{width:32px}
+ .workspace{display:flex;flex-direction:column}
+ .panel{width:100%;padding:12px;border-radius:18px}
+ .plan{z-index:1;top:0;box-shadow:0 6px 12px #18254c0b}
+ .sequence{flex-direction:row;min-height:0;padding:2px;gap:6px}
+ .row{width:102px;flex-direction:column;gap:3px;padding:6px 3px;font-size:.83rem;text-align:center;position:relative}
+ .row .picture{width:42px}
+ .row .num{position:absolute;left:2px;top:4px}
+ .row small,.tile small{font-size:.76rem}
+ .arrow,.empty .picture,.empty strong{display:none}
+ .empty{min-height:0;width:100%;padding:10px 4px;gap:6px;font-size:.9rem}
+ .bottom{margin-top:6px}
+ .panel>.line:first-child{margin-bottom:8px}
+ .primary{padding:12px 14px}
+ .grid{gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .times{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tile{min-height:98px;padding:9px 3px;gap:5px}
+ .tile .picture{width:52px}
+ footer{flex-direction:column;gap:2px}
+ .cards{gap:8px}
+ .stage{padding:12px 6px;font-size:1.08rem;gap:12px}
+ .stage .primary{padding:12px 4px}
+ .tag{padding:6px 9px;font-size:.94rem}
+ .stage:only-child .picture{width:55vw}
+ .count{display:none}
+ dialog{padding:16px}
+ .line{gap:6px}
+}
+@media(max-height:540px){
+ .plan{position:static;max-height:none}
+ .timer{display:grid;grid-template-columns:1fr 1fr;min-height:0}
+ .timer .disc{grid-column:1;grid-row:1/5;width: min(57dvh,38vw);justify-self:center}
+ .timer .line{justify-content:center}
+ .stage .picture,.stage:only-child .picture{width:20vh}
+ .stage{gap:6px;padding:6px}
+ .reading header{padding-block:3px}
+ .progress{margin-bottom:5px}
+}
+@media print{
+ :root{--ink:black;--paper:white;--bg:white}
+ header,footer,.bank,.plan button:not(.row),.arrow,.bottom,.count{display:none!important}
+ .workspace,.plan,.sequence,.panel{display:block;position:static;max-height:none;overflow:visible;border:none}
+ .sequence .row{display:flex;width:100%;flex-direction:row;margin-bottom:8px;break-inside:avoid;opacity:1}
+ .row .num{position:static}
+}
+#retry{font-size:.87rem;color:var(--muted);background:var(--paper);text-align:center;padding:6px}
+.reading #retry{display:none}
+@media print{#retry{display:none}}
+/* Repères de commande identiques en thème clair et sombre. */
+.command{display:block;width:24px;height:24px;flex:0 0 auto;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+button:has(>.command){gap:8px}
+.square>.command{width:26px;height:26px}
+.field-name,details>summary{display:flex;align-items:center;gap:8px}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:'';width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin:0 5px 4px auto;flex:none}
+details[open]>summary::after{transform:rotate(225deg);margin-bottom:0}
+.field-name .command,.row>.command,.model>.command,.tile>.command{color:var(--accent)}
+.model{flex-direction:row;align-items:center;justify-content:flex-start;min-width:0}
+.model .text{min-width:0;gap:4px}
+.row>.command{margin-left:auto;width:20px;height:20px}
+.row:disabled>.command,.tile:has(.picture)>.command{display:none}
+.tile>.command{width:30px;height:30px}
+.plan .line>button{padding-inline:10px}
+.plan .line>.square{padding:0}
+.plan .count{margin-right:auto}
+.timeFields .field-name .command{width:20px;height:20px}
+@media(max-width:1050px){
+ .plan .count{display:none}
+ .plan h1{margin-right:auto;font-size:1.2rem}
+ .plan .line>button{gap:5px;padding-inline:7px}
+}
+@media(max-width:760px){
+ .command{width:22px;height:22px}
+ .row>.command{display:none}
+ .row:not(:has(.picture)):not(:disabled)>.command{display:block;margin:0 auto}
+ .plan .bottom>button{flex:1}
+ .stage .primary{flex-direction:column;gap:4px}
+ .timer .actions button{font-size:1.08rem}
+ label select,label input:not([type=checkbox]){min-width:0;max-width:57%}
+ .timeFields label input[type=number]{max-width:100%}
+}
+@media(max-width:380px){
+ .plan .bottom>button,.plan>.line:first-child button.flat{flex-direction:column;gap:3px;padding:5px}
+ .panel>.line h1{font-size:1.1rem}
+ .plan .bottom>button{font-size:.92rem}
+ .timer .actions{gap:5px}
+ .timer .actions button{padding-inline:9px}
+}
+@media print{.command{display:none!important}}
+.choice{min-width:0;margin:0;padding:0;border:0}
+details>fieldset.choice{display:block}
+.choice legend,.symbols{display:flex;align-items:center;gap:7px}
+.choice legend{font-weight:600;margin-bottom:8px;padding:0}
+.choice legend .command{color:var(--accent)}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.choices:has(>button:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
+.choices:not(:has(>button:nth-child(3))){grid-template-columns:repeat(2,minmax(0,1fr))}
+.choices button{position:relative;flex-direction:column;justify-content:flex-start;padding:12px 3px 8px;gap:6px;font-size:.88rem}
+.choices button[aria-pressed=true]{background:var(--soft);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
+.choices button[aria-pressed=true]::after{content:'';position:absolute;top:7px;right:7px;width:5px;height:10px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.symbols .command,.swatch{width:26px;height:26px;border-radius:0}
+.swatch{border-radius:50%}
+@media(max-width:440px){
+ .choices:has(>button:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .choices button{font-size:.84rem}
+}
+@media(max-width:370px){
+ .choices:has(>button:nth-child(3)):not(:has(>button:nth-child(4))){grid-template-columns:1fr}
+ .choices:has(>button:nth-child(3)):not(:has(>button:nth-child(4))) button{flex-direction:row;padding:8px 10px}
 }
-
-/* ---------- Thème clair ----------
-   On ne touche qu'à l'interface. Le cadran et la tuile du pictogramme
-   gardent exactement les mêmes couleurs : ce sont des repères, et un
-   repère qui change de couleur n'en est plus un. */
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="sombre"]) {
-    --fond:                #EEF2F6;
-    --plateau:             #FFFFFF;
-    --cadran-vide:         #FFFFFF;
-    --fini-texte:          #5B3FC4;
-    --etape-bord:          #5B3FC4;
-    --etape-texte:         #5B3FC4;
-    --etape-fond:          #E8E3FC;
-    --ui-texte:            #16202B;
-    --ui-texte-doux:       #51637A;
-    --ui-texte-faible:     #64788E;
-    --ui-texte-fort:       #22303F;
-    --ui-bord:             #C8D4E0;
-    --ui-bouton:           #DCE5EE;
-    --ui-bouton-bord:      #AFC0D0;
-    --ui-bouton-bord-fort: #7A8FA6;
-    --ui-note:             #8A5200;
-    --voile:               rgba(0, 0, 0, .35);
-    --retirer-fond:        #FBE6E6;
-    --retirer-bord:        #D29A9A;
-    --retirer-texte:       #8C2020;
-    color-scheme: light;
-  }
-}
-
-/* choix explicite de l'utilisateur : il l'emporte sur celui du système */
-:root[data-theme="clair"] {
-  --fond:                #EEF2F6;
-  --plateau:             #FFFFFF;
-  --cadran-vide:         #FFFFFF;
-  --fini-texte:          #5B3FC4;
-  --etape-bord:          #5B3FC4;
-  --etape-texte:         #5B3FC4;
-  --etape-fond:          #E8E3FC;
-  --ui-texte:            #16202B;
-  --ui-texte-doux:       #51637A;
-  --ui-texte-faible:     #64788E;
-  --ui-texte-fort:       #22303F;
-  --ui-bord:             #C8D4E0;
-  --ui-bouton:           #DCE5EE;
-  --ui-bouton-bord:      #AFC0D0;
-  --ui-bouton-bord-fort: #7A8FA6;
-  --ui-note:             #8A5200;
-  --voile:               rgba(0, 0, 0, .35);
-  --retirer-fond:        #FBE6E6;
-  --retirer-bord:        #D29A9A;
-  --retirer-texte:       #8C2020;
-  color-scheme: light;
-}
-
-/* ---------- Base ---------- */
-
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-
-html { min-height: 100%; }
-
-body {
-  margin: 0;
-  background: var(--fond);
-  color: var(--ui-texte);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1.45;
-  -webkit-font-smoothing: antialiased;
-  /* La page ne défile jamais horizontalement : sur un téléphone, un
-     glissement latéral involontaire déplacerait tout l'écran. */
-  overflow-x: clip;
-  min-height: 100svh;
-  padding-left: var(--safe-gauche);
-  padding-right: var(--safe-droite);
-
-  /* Et pas de zoom par double tape. Sur un iPhone, deux tapes
-     rapprochées grossissent l'écran autour du point touché — or un
-     minuteur se règle à petits coups : plus une minute, plus une minute,
-     et c'est un double-tape. L'écran partait au zoom au milieu du
-     réglage.
-
-     « manipulation » autorise le défilement et le PINCEMENT et ne
-     retire que les gestes en plus, dont le double-tape. C'est important :
-     le zoom à deux doigts reste disponible, et c'est celui sur lequel on
-     compte pour grossir. Ce n'est pas « user-scalable=no », qui
-     l'interdirait, et qui n'a rien à faire ici.
-
-     Sur le body plutôt que sur chaque bouton, parce que le geste doit
-     être neutralisé aussi entre les boutons : une tape qui rate la cible
-     de trois pixels tombe sur le fond, et elle compte quand même pour un
-     double-tape. */
-  touch-action: manipulation;
-}
-
-button { font: inherit; color: inherit; }
-
-/* Redit sur les cibles elles-mêmes : touch-action ne s'hérite pas, c'est
-   l'élément touché et ses parents que le navigateur regarde. La règle du
-   body suffit en principe ; celle-ci met la valeur là où le doigt tombe.
-   Et la sélection est coupée sur les boutons — deux tapes rapides sur un
-   libellé, c'est aussi un mot surligné et une bulle « Copier » qui
-   s'invite par-dessus l'écran. Les champs de saisie, eux, gardent leur
-   sélection : on y écrit. */
-dialog.panneau { touch-action: manipulation; }
-
-button, a, input, select, textarea, label { touch-action: manipulation; }
-
-button, a, label {
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-}
-
-/* Un seul anneau de focus pour toute l'application, bien visible : la
-   navigation au clavier doit rester possible de bout en bout. */
-:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 2px; }
-
-/* Message destiné aux seuls lecteurs d'écran. */
-.pour-lecteur {
-  position: absolute;
-  width: 1px; height: 1px;
-  margin: -1px; padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* ---------- En-tête ----------
-   Tout ce qui est réservé à l'adulte est ici : en haut, en retrait,
-   hors de la zone du pouce. */
-
-.entete {
-  position: sticky;
-  top: 0;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: calc(var(--safe-haut) + 10px) 12px 10px;
-  border-bottom: 1px solid var(--ui-bord);
-  background: var(--plateau);
-}
-
-.marque { display: flex; align-items: center; gap: 9px; min-width: 0; }
-.marque svg { display: block; width: 34px; height: 34px; border-radius: 9px; flex: none; }
-.marque-nom {
-  font-weight: 700;
-  font-size: 17px;
-  letter-spacing: -.01em;
-  line-height: 1.15;
-  min-width: 0;
-}
-.marque-nom small {
-  display: block;
-  font-weight: 500;
-  font-size: 11px;
-  letter-spacing: .02em;
-  color: var(--ui-texte-faible);
-}
-
-/* Lien vers l'accueil de la suite — balisage et règle repris de Pictool. */
-.lien-compass {
-  margin-left: auto;
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 11px 6px 7px;
-  border: 2px solid var(--ui-bord);
-  border-radius: 12px;
-  background: var(--ui-bouton);
-  color: var(--ui-texte-doux);
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.lien-compass svg { display: block; border-radius: 5px; }
-.lien-compass:hover { color: var(--ui-texte); border-color: var(--ui-bouton-bord-fort); }
-.lien-compass:active { transform: scale(0.95); }
-
-/* Les deux boutons de l'en-tête. Ils ne descendent jamais sous 24 × 24 px
-   (WCAG 2.2, critère 2.5.8) ; 40 px laisse de la marge tout en restant
-   discret en haut d'écran. */
-.btn-entete {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 40px; height: 40px;
-  border: 2px solid var(--ui-bouton-bord);
-  border-radius: 11px;
-  background: var(--ui-bouton);
-  color: var(--ui-texte-doux);
-  cursor: pointer;
-}
-.btn-entete:hover { color: var(--ui-texte); border-color: var(--ui-bouton-bord-fort); }
-.btn-entete:active { transform: scale(0.95); }
-/* Sans cette remise à zéro, la marge automatique du lien Com'Pass et celle
-   du premier bouton se partagent l'espace et le lien flotte au milieu. */
-.lien-compass + .btn-entete { margin-left: 0; }
-
-@media (max-width: 480px) {
-  .lien-compass span { display: none; }
-  .lien-compass { padding: 6px 7px; }
-}
-
-/* Pendant que le minuteur tourne, et jusqu'à ce qu'on quitte l'écran de fin,
-   l'en-tête disparaît : il ne doit rien rester à toucher à côté du disque,
-   ni lien, ni réglage, ni bouton de thème. */
-body[data-ecran="minuteur"] .entete { display: none; }
-
-/* ---------- Les écrans ---------- */
-
-main { display: block; }
-
-.ecran {
-  padding: 14px 12px calc(var(--safe-bas) + 14px);
-}
-
-/* ---------- Écran d'accueil : les durées préparées ----------
-   Trois à six grands boutons, un pictogramme et une durée chacun.
-   L'ordre ne change jamais : c'est celui du réglage, jamais un tri par
-   fréquence d'usage, pour que le geste soit le même à chaque fois. */
-
-.durees {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: var(--gap);
-  max-width: 760px;
-  margin: 0 auto;
-}
-
-.duree {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 176px;
-  max-width: 300px;
-  width: 100%;
-  margin-inline: auto;
-  padding: 14px 10px;
-  border: 3px solid var(--ui-bouton-bord);
-  border-radius: var(--rayon);
-  background: var(--plateau);
-  cursor: pointer;
-  text-align: center;
-  /* Un appui long ne doit pas sélectionner le texte du bouton ni ouvrir
-     le menu contextuel : sur un geste imprécis, cela arrive souvent. */
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-  -webkit-tap-highlight-color: transparent;
-}
-.duree:hover { border-color: var(--ui-bouton-bord-fort); }
-.duree:active { transform: scale(0.97); }
-
-/* Le pictogramme garde sa tuile blanche dans les deux thèmes : les
-   pictogrammes ARASAAC sont dessinés au trait noir sur fond transparent
-   et deviendraient illisibles posés sur un fond sombre. */
-.duree-picto {
-  width: var(--case-min);
-  height: var(--case-min);
-  border-radius: 10px;
-  background: var(--picto-fond);
-  object-fit: contain;
-  padding: 4px;
-  flex: none;
-}
-.duree-picto[data-vide="oui"] {
-  display: grid;
-  place-items: center;
-  color: var(--sur-picto);
-  font-size: 13px;
-  font-weight: 600;
-}
-.duree-mot {
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-.duree-temps {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ui-texte-faible);
-}
-
-/* Premier démarrage : rien n'est encore réglé. */
-.vide {
-  max-width: 460px;
-  margin: 8vh auto 0;
-  text-align: center;
-  color: var(--ui-texte-doux);
-}
-.vide h2 { margin: 0 0 10px; font-size: 20px; color: var(--ui-texte); }
-.vide p { margin: 0 0 18px; }
-.vide .btn-principal { display: inline-flex; }
-
-/* ---------- Écran du minuteur ----------
-   Un seul et même écran pour la marche et pour la fin : le cadran ne
-   change ni de place ni de taille au moment où le temps s'épuise, donc
-   le repère tient jusqu'au bout. */
-
-#ecran-minuteur {
-  min-height: 100svh;
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-top: calc(var(--safe-haut) + 18px);
-}
-
-.cadran-zone {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  width: 100%;
-}
-
-/* Le disque. La durée choisie occupe toujours le cercle entier : une
-   minute fait un tour complet, comme une heure. C'est ce qui règle le
-   défaut du Time Timer, dont le cadran physique est figé sur soixante
-   minutes et rend les courtes durées illisibles. Une seule forme suffit
-   donc, et c'est la même à chaque fois. */
-.cadran {
-  --reste: 1;
-  position: relative;
-  width: min(80vw, 56svh, 420px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 4px solid var(--ui-bouton-bord-fort);
-  background-color: var(--cadran-vide);
-  /* Le secteur part de midi et se referme vers midi dans le sens des
-     aiguilles : ce qui est coloré est ce qu'il reste. */
-  background-image: conic-gradient(
-    from 0turn,
-    var(--cadran) 0turn calc(var(--reste) * 1turn),
-    rgba(0, 0, 0, 0) calc(var(--reste) * 1turn) 1turn
-  );
-}
-
-/* Au centre, le pictogramme de ce qui vient après. C'est la raison d'être
-   de l'application : on attend, mais on attend quelque chose. */
-.cadran-centre {
-  position: absolute;
-  inset: 27%;
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-  border: 2px solid var(--ui-bord);
-  background: var(--picto-fond);
-  overflow: hidden;
-  /* Le pictogramme grandit une fois, lentement, au moment de la fin.
-     C'est un changement d'état, pas une animation d'attention : il n'y a
-     ni répétition ni clignotement, ni pour le risque de crise
-     d'épilepsie, ni pour la charge sensorielle. */
-  transition: inset .5s ease;
-}
-[data-etat="fini"] .cadran-centre { inset: 19%; }
-@media (prefers-reduced-motion: reduce) {
-  .cadran-centre { transition: none; }
-}
-
-.cadran-centre img { width: 100%; height: 100%; object-fit: contain; padding: 6px; }
-.cadran-centre .sans-picto { color: var(--sur-picto); font-size: 15px; font-weight: 700; padding: 8px; text-align: center; }
-
-/* Le mot sous le cadran : il double le pictogramme, il ne le remplace
-   pas. Rien à lire n'est obligatoire. */
-.cadran-mot {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 700;
-  text-align: center;
-  color: var(--ui-texte);
-  overflow-wrap: anywhere;
-}
-/* Le décompte en chiffres, quand il est demandé. Volontairement discret :
-   il accompagne le disque, il ne le remplace pas. tabular-nums fige la
-   largeur des chiffres, sinon la ligne tressaute à chaque seconde — et un
-   mouvement répété est exactement ce qu'on évite ici. */
-.cadran-chiffres {
-  margin: 0;
-  font-size: 26px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: .02em;
-  color: var(--ui-texte-doux);
-}
-
-.cadran-fini {
-  margin: 0;
-  font-size: 34px;
-  font-weight: 800;
-  letter-spacing: .01em;
-  color: var(--fini-texte);
-}
-
-/* Le bouton d'arrêt, loin du disque pour ne pas être touché par accident
-   en regardant le temps s'écouler. */
-.bas {
-  width: 100%;
-  max-width: 420px;
-  padding-top: 26px;
-  flex: none;
-}
-
-.btn-principal {
-  width: 100%;
-  min-height: 60px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 12px 20px;
-  border: 3px solid var(--ui-bouton-bord);
-  border-radius: var(--rayon);
-  background: var(--ui-bouton);
-  font-size: 18px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.btn-principal:hover { border-color: var(--ui-bouton-bord-fort); }
-.btn-principal:active { transform: scale(0.98); }
-
-/* ---------- Réglages ---------- */
-
-/* Un panneau tient dans la ZONE SÛRE, pas dans l'écran. Sur un iPhone,
-   « cent pour cent de la hauteur » comprend ce qu'il y a derrière
-   l'encoche et derrière la barre d'accueil : le réglage des durées est
-   long, il passait dessous des deux côtés. On retire donc deux fois la
-   plus grande des marges système, en hauteur comme en largeur — le
-   panneau est centré, chaque bord garde la même réserve, et la plus
-   grande des deux encoches est couverte. Les deux premières
-   déclarations restent pour les navigateurs qui ne savent pas lire
-   max() avec env(). */
-dialog.panneau {
-  width: min(680px, calc(100vw - 20px));
-  max-height: calc(100svh - 24px);
-  width: min(680px, calc(100vw - 20px - 2 * max(var(--safe-gauche), var(--safe-droite))));
-  max-height: calc(100svh - 24px - 2 * max(var(--safe-haut), var(--safe-bas)));
-  margin: auto;
-  padding: 0;
-  border: 2px solid var(--ui-bord);
-  border-radius: var(--rayon);
-  background: var(--plateau);
-  color: var(--ui-texte);
-}
-dialog.panneau::backdrop { background: var(--voile); }
-
-/* Le corps défile DANS le panneau et ne se borne plus lui-même : il
-   portait sa propre hauteur maximale, calculée sur l'écran entier, soit
-   deux bornes pour une seule boîte. Une colonne flex et min-height: 0
-   suffisent. Le sélecteur porte [open] à dessein : sans lui,
-   « display: flex » battrait le « display: none » que le navigateur
-   applique aux dialogues fermés, et le panneau s'afficherait en
-   permanence dans la page. */
-dialog.panneau[open] { display: flex; flex-direction: column; }
-
-.panneau-corps {
-  flex: 1 1 auto;
-  min-height: 0;
-  padding: 16px;
-  overflow: auto;
-}
-.panneau h2 { margin: 0 0 4px; font-size: 20px; }
-.panneau .aide { margin: 0 0 14px; font-size: 14px; color: var(--ui-texte-faible); }
-
-/* Une durée en cours de réglage. */
-.ligne {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 10px 12px;
-  padding: 12px;
-  margin-bottom: 12px;
-  border: 2px solid var(--ui-bord);
-  border-radius: 12px;
-}
-.ligne-picto {
-  grid-row: span 2;
-  width: 84px; height: 84px;
-  display: grid; place-items: center;
-  padding: 0;
-  border: 2px dashed var(--ui-bouton-bord);
-  border-radius: 10px;
-  background: var(--picto-fond);
-  color: var(--sur-picto);
-  font-size: 12px;
-  font-weight: 600;
-  text-align: center;
-  cursor: pointer;
-  overflow: hidden;
-}
-.ligne-picto img { width: 100%; height: 100%; object-fit: contain; padding: 3px; }
-.ligne-picto:hover { border-color: var(--ui-bouton-bord-fort); }
-
-.ligne-champs { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
-.ligne-actions { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; }
-
-.champ { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ui-texte-doux); }
-.champ > span { font-weight: 600; }
-.champ input, .champ select {
-  min-height: 44px;
-  padding: 8px 10px;
-  border: 2px solid var(--ui-bouton-bord);
-  border-radius: 10px;
-  background: var(--fond);
-  color: var(--ui-texte);
-  font: inherit;
-}
-.champ-mot { flex: 1 1 180px; }
-.champ-nombre input { width: 78px; }
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 8px 14px;
-  border: 2px solid var(--ui-bouton-bord);
-  border-radius: 10px;
-  background: var(--ui-bouton);
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.btn:hover { border-color: var(--ui-bouton-bord-fort); }
-.btn:active { transform: scale(0.97); }
-.btn[disabled] { opacity: .45; cursor: default; transform: none; }
-.btn-retirer {
-  background: var(--retirer-fond);
-  border-color: var(--retirer-bord);
-  color: var(--retirer-texte);
-}
-
-.panneau-pied {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
-  margin-top: 6px;
-  padding-top: 14px;
-  border-top: 1px solid var(--ui-bord);
-}
-.panneau-pied .pousse { margin-left: auto; }
-
-.note {
-  margin: 10px 0 0;
-  font-size: 13px;
-  color: var(--ui-note);
-}
-
-/* ---------- Choix d'un pictogramme ---------- */
-
-.recherche { display: flex; gap: 8px; margin-bottom: 12px; }
-.recherche input {
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 44px;
-  padding: 8px 10px;
-  border: 2px solid var(--ui-bouton-bord);
-  border-radius: 10px;
-  background: var(--fond);
-  color: var(--ui-texte);
-  font: inherit;
-}
-
-.resultats {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  gap: 8px;
-}
-.resultats button {
-  aspect-ratio: 1;
-  padding: 4px;
-  border: 2px solid var(--ui-bord);
-  border-radius: 10px;
-  background: var(--picto-fond);
-  cursor: pointer;
-}
-.resultats button:hover { border-color: var(--ui-bouton-bord-fort); }
-.resultats img { width: 100%; height: 100%; object-fit: contain; }
-
-.etat-recherche { margin: 0 0 12px; font-size: 14px; color: var(--ui-texte-faible); }
-
-/* ---------- Pied de page ---------- */
-
-.appfoot {
-  margin: 20px auto 0;
-  max-width: 640px;
-  padding: 0 4px calc(var(--safe-bas) + 10px);
-  color: var(--ui-texte-faible);
-  font-size: 12px;
-  line-height: 1.5;
-  text-align: center;
-}
-.appfoot p { margin: 0 0 4px; }
-.appfoot a { color: inherit; }
-
-/* ---------- Le réglage d'affichage ---------- */
-
-.affichage {
-  margin: 4px 0 2px;
-  padding: 12px;
-  border: 2px solid var(--ui-bord);
-  border-radius: 12px;
-}
-.affichage .aide { margin: 6px 0 0; }
-
-.interrupteur {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.interrupteur input {
-  flex: none;
-  width: 26px;
-  height: 26px;
-  accent-color: var(--cadran);
-  cursor: pointer;
-}
-
-/* ---------- Réglage sur téléphone ----------
-   Mesuré, pas supposé : à 375 px de large, la colonne des champs tombe à
-   177 px à côté du pictogramme, et les deux cases Minutes / Secondes (180 px
-   à elles deux) se retrouvent l'une sous l'autre. Le pictogramme passe donc
-   sur sa propre ligne, et les champs récupèrent toute la largeur. */
-@media (max-width: 430px) {
-  .ligne { grid-template-columns: 1fr; }
-  .ligne-picto { grid-row: auto; justify-self: start; }
-  .ligne-actions { grid-column: 1; }
-  .panneau-corps { padding: 14px 12px calc(var(--safe-bas) + 14px); }
-  .ligne { padding: 10px; }
-}
-
-/* ---------- Tout effacer ----------
-   Séparé du reste par un filet : ce n'est pas un réglage de plus, c'est une
-   action sans retour. Les couleurs --retirer-* sont celles déjà utilisées
-   pour retirer une durée, donc le geste se reconnaît. */
-.effacer {
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px solid var(--ui-bord);
-}
-.effacer .note { margin: 0 0 10px; color: var(--ui-texte-doux); }
-.effacer-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-
-/* ---------- Les icônes des boutons ----------
-   Chaque bouton porte une image autant qu'un mot : un libellé seul se lit,
-   une image se reconnaît — y compris par quelqu'un qui ne lit pas. Les
-   symboles sont définis en tête de index.html et repris ici par <use>.
-
-   Le porteur des symboles ne doit pas occuper de place ni disparaître : un
-   display:none casserait les <use> qui s'y réfèrent. */
-.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
-
-.ico {
-  flex: none;
-  display: block;
-  width: 19px;
-  height: 19px;
-}
-.btn-principal .ico { width: 23px; height: 23px; }
-
-/* Les tuiles de pictogramme posent l'image au-dessus du mot, parce qu'elles
-   sont carrées et que la place est en hauteur. */
-.ligne-picto .ico { width: 26px; height: 26px; margin-bottom: 6px; }
-
-/* ---------- L'entrée de la journée, sur l'accueil ----------
-   Une bande en tête, et seulement si la séquence est allumée. Elle dit aussi
-   où l'on en est, pour que l'information soit là avant même d'ouvrir
-   l'écran. */
-
-.acces-journee { max-width: 760px; margin: 0 auto 14px; }
-
-.btn-journee {
-  width: 100%;
-  min-height: 60px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  border: 3px solid var(--etape-bord);
-  border-radius: var(--rayon);
-  background: var(--plateau);
-  text-align: left;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.btn-journee:hover { border-color: var(--ui-bouton-bord-fort); }
-.btn-journee:active { transform: scale(0.99); }
-.btn-journee .ico { width: 26px; height: 26px; }
-.btn-journee-nom { font-size: 18px; font-weight: 700; flex: none; }
-/* Le nom de l'étape en cours, à droite : il peut être long, il se tronque
-   plutôt que de pousser le reste du bouton hors de l'écran. */
-.btn-journee-suite {
-  margin-left: auto;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ui-texte-faible);
-  text-align: right;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  min-width: 0;
-}
-
-/* ---------- Écran de la journée ----------
-   « Maintenant » et « après » au premier plan, le reste visible mais plus
-   discret. Ce qui distingue l'étape courante n'est jamais la seule couleur :
-   elle est la première, la plus grande, elle porte le mot « maintenant », et
-   c'est la seule qu'on puisse toucher. */
-
-/* Une grille, et non un simple retour à la ligne.
-
-   Relevé à l'écran : en flex, « maintenant » et « après » mangeaient la
-   première rangée, et la suite débordait d'une case — une tuile esseulée en
-   dessous, à gauche, qu'on lisait comme un nouveau départ. Or c'est
-   exactement l'enchaînement que cet écran doit rendre lisible.
-
-   En grille, les deux étapes de premier plan occupent la rangée entière :
-   la suite commence donc toujours à la ligne, et ses cases tombent dans des
-   colonnes, rangée après rangée. Le nombre de colonnes est fixé par palier
-   plutôt que calculé : avec auto-fill, il varie d'une largeur à l'autre et
-   les portées de trois colonnes retombent n'importe où. */
-.etapes {
-  list-style: none;
-  margin: 0 auto;
-  padding: 0;
-  max-width: 760px;
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: var(--gap);
-  align-items: start;
-}
-
-.etape { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.etape[data-rang="maintenant"] { grid-column: span 3; }
-.etape[data-rang="apres"]      { grid-column: span 3; }
-.etape[data-rang="suite"]      { grid-column: span 1; }
-
-/* Moins large, moins de colonnes — mais toujours la même règle : la
-   première rangée aux deux étapes de premier plan, la suite en dessous.
-   Sous 520 px, « maintenant » et « après » prennent chacun leur rangée :
-   côte à côte, ils seraient deux timbres-poste. */
-@media (max-width: 760px) {
-  .etapes { grid-template-columns: repeat(4, 1fr); }
-  .etape[data-rang="maintenant"] { grid-column: span 2; }
-  .etape[data-rang="apres"]      { grid-column: span 2; }
-}
-@media (max-width: 520px) {
-  .etapes { grid-template-columns: repeat(3, 1fr); }
-  .etape[data-rang="maintenant"] { grid-column: span 3; }
-  .etape[data-rang="apres"]      { grid-column: span 3; }
-}
-
-/* Le rang est écrit, pas seulement suggéré par la taille.
-
-   La nuance douce et non la faible : ces deux mots sont posés à même le fond
-   de la page, et non sur une tuile. Mesuré en thème clair, --ui-texte-faible
-   y tombait à 4,04 quand un texte de 13 px en demande 4,5. Sur une tuile,
-   la même couleur passe — c'est le fond qui change, pas le texte. */
-.etape-rang {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: .02em;
-  padding-left: 4px;
-  color: var(--ui-texte-doux);
-}
-/* Mesuré, pas supposé : le violet du contour tient largement les 3:1 exigés
-   d'un objet graphique, mais le mot « maintenant » est un texte de 13 px, et
-   un texte demande 4,5:1. Sur le fond sombre il tombait à 4,44 — à côté. Le
-   mot prend donc un violet un peu plus clair que le trait, de la même
-   famille, et le contour garde le sien. */
-.etape[data-rang="maintenant"] .etape-rang { color: var(--etape-texte); }
-
-.etape-tuile {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 12px 10px;
-  border: 2px solid var(--ui-bouton-bord);
-  border-radius: var(--rayon);
-  background: var(--plateau);
-  text-align: center;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-  -webkit-tap-highlight-color: transparent;
-}
-/* Seule l'étape courante est un bouton : on ne saute pas une case par
-   mégarde, et l'ordre ne se contourne pas d'un doigt qui dérape. */
-button.etape-tuile { cursor: pointer; }
-button.etape-tuile:hover { border-color: var(--ui-bouton-bord-fort); }
-button.etape-tuile:active { transform: scale(0.98); }
-
-.etape-picto {
-  width: var(--case-min);
-  height: var(--case-min);
-  border-radius: 10px;
-  background: var(--picto-fond);
-  object-fit: contain;
-  padding: 4px;
-  flex: none;
-}
-.etape-picto[data-vide="oui"] {
-  display: grid;
-  place-items: center;
-  color: var(--sur-picto);
-  font-size: 12px;
-  font-weight: 600;
-  padding: 6px;
-}
-.etape-mot { font-size: 17px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
-.etape-temps { font-size: 13px; font-weight: 600; color: var(--ui-texte-faible); }
-
-/* Trois degrés, et chacun se tient par plusieurs signes à la fois : le trait
-   du contour, son épaisseur, le fond, la taille du pictogramme, et le mot
-   qui nomme le groupe. Jamais la couleur seule — relevé à l'usage, la
-   hiérarchie d'avant reposait trop sur la seule taille, et l'enchaînement
-   se lisait mal.
-
-   1. maintenant — contour violet épais, fond teinté, le plus grand
-   2. après      — contour marqué mais neutre, fond de plateau, plus petit
-   3. ensuite    — contour discret, sans fond, nettement plus petit */
-
-.etape[data-rang="maintenant"] .etape-tuile {
-  min-height: 216px;
-  border-width: 4px;
-  border-color: var(--etape-bord);
-  background: var(--etape-fond);
-}
-.etape[data-rang="maintenant"] .etape-picto { width: 132px; height: 132px; }
-.etape[data-rang="maintenant"] .etape-mot { font-size: 22px; }
-/* Sur le fond teinté, la nuance faible retombait sous les 4,5:1 demandés à
-   un texte. La nuance douce passe — et de toute façon, sur l'étape en cours,
-   tout doit être un peu plus présent. */
-.etape[data-rang="maintenant"] .etape-temps { color: var(--ui-texte-doux); }
-.etape[data-rang="maintenant"] .etape-rang { font-size: 14px; }
-
-/* Mesuré : --ui-bouton-bord-fort tombait à 2,96 sur le fond clair, juste
-   sous les 3:1 qu'un objet graphique doit tenir. La nuance de texte faible
-   y arrive à 4,08, et à 5,85 sur le fond sombre. C'est le niveau qu'on a
-   justement voulu rendre plus visible : il n'a pas le droit d'être le plus
-   pâle des trois. */
-.etape[data-rang="apres"] .etape-tuile {
-  min-height: 196px;
-  border-width: 3px;
-  border-color: var(--ui-texte-faible);
-}
-
-/* La suite : présente, lisible, mais clairement en retrait — par la taille
-   et par l'absence de fond, pas par un gris qui la rendrait illisible. */
-/* Sans fond, la case de la suite n'est plus tenue que par son trait : on lui
-   donne le contour fort, sans quoi elle flotte — 1,66 sur le fond clair, soit
-   à peu près invisible. En retrait, oui ; effacée, non. */
-.etape[data-rang="suite"] .etape-tuile { padding: 8px 6px; background: none; border-width: 2px; border-color: var(--ui-texte-faible); }
-.etape[data-rang="suite"] .etape-picto { width: 72px; height: 72px; }
-.etape[data-rang="suite"] .etape-mot { font-size: 13px; }
-.etape[data-rang="suite"] .etape-temps { display: none; }
-/* « ensuite » ne figure que sur la première case du groupe : il nomme le
-   groupe, pas chaque case. Les autres gardent l'étiquette, rendue invisible
-   — elle tient la même place, donc les cases s'alignent d'elles-mêmes, et un
-   lecteur d'écran ne la lit pas. */
-.etape-rang[data-muet="oui"] { visibility: hidden; }
-
-.journee-defaire { max-width: 760px; margin: 14px auto 0; }
-
-/* Même traitement que le « fini » du cadran : le mot, et rien autour. */
-.journee-fini {
-  margin: 6vh 0 0;
-  text-align: center;
-  font-size: clamp(40px, 13vw, 76px);
-  font-weight: 800;
-  letter-spacing: .01em;
-  color: var(--fini-texte);
-}
-
-.bas-journee {
-  max-width: 760px;
-  margin: 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: flex-end;
-}
-
-/* ---------- Composer la journée ----------
-   Les étapes réutilisent la même ligne que les durées : mêmes repères,
-   mêmes boutons Monter / Descendre, et rien de neuf à apprendre. */
-
-.etape-vignette {
-  grid-row: span 2;
-  width: 84px; height: 84px;
-  display: grid; place-items: center;
-  border: 2px solid var(--ui-bord);
-  border-radius: 10px;
-  background: var(--picto-fond);
-  color: var(--sur-picto);
-  font-size: 12px;
-  font-weight: 600;
-  text-align: center;
-  overflow: hidden;
-}
-.etape-vignette img { width: 100%; height: 100%; object-fit: contain; padding: 3px; }
-
-.etape-nom { font-size: 17px; font-weight: 700; align-self: center; overflow-wrap: anywhere; }
-.etape-nom small {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ui-texte-faible);
-}
-
-.composer-titre {
-  margin: 18px 0 8px;
-  padding-top: 14px;
-  border-top: 1px solid var(--ui-bord);
-  font-size: 16px;
-}
-
-.palette {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 8px;
-}
-.palette button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 8px 6px;
-  border: 2px solid var(--ui-bouton-bord);
-  border-radius: 10px;
-  background: var(--ui-bouton);
-  font-size: 13px;
-  font-weight: 600;
-  text-align: center;
-  cursor: pointer;
-  overflow-wrap: anywhere;
-}
-.palette button:hover { border-color: var(--ui-bouton-bord-fort); }
-.palette button:active { transform: scale(0.97); }
-.palette img {
-  width: 64px; height: 64px;
-  border-radius: 8px;
-  background: var(--picto-fond);
-  object-fit: contain;
-  padding: 3px;
-}
-.palette .sans-image {
-  width: 64px; height: 64px;
-  display: grid; place-items: center;
-  border-radius: 8px;
-  background: var(--picto-fond);
-  color: var(--sur-picto);
-  font-size: 11px;
-  padding: 4px;
-}
-
-/* À 430 px, la vignette du composeur passe sur sa propre ligne, comme le
-   pictogramme du réglage juste au-dessus. */
-@media (max-width: 430px) {
-  .etape-vignette { grid-row: auto; justify-self: start; }
-
-}
-
-/* ---------- « Sans minuteur », dans le réglage ----------
-   Une case à cocher posée au milieu de champs : en ligne, donc, et non en
-   colonne comme les autres. */
-.champ-sans {
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.champ-sans input {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  accent-color: var(--cadran);
-  cursor: pointer;
-}
-/* Un champ éteint garde sa place et reste lisible : on baisse le contraste
-   du libellé, pas celui de ce qu'il contient — le navigateur grise déjà la
-   commande elle-même. */
-.champ[data-eteint="oui"] > span { color: var(--ui-texte-faible); }
-
-/* ---------- Revoir la journée entière ----------
-   Posé sous « fini » et centré comme lui, en grand : une fois la journée
-   faite, c'est la seule action qui ait un sens, et elle est seule. */
-.journee-reprise {
-  max-width: 420px;
-  margin: 30px auto 0;
-}
-
-/* ───────────── Le zoom des champs, au doigt ─────────────
-   L'autre zoom intempestif d'iOS, cousin du double-tape : un champ de
-   saisie écrit en moins de seize pixels fait zoomer la page dès qu'on y
-   pose le doigt, et elle ne redézoome jamais seule. Les champs du
-   réglage des durées — le nom et les minutes — sont à treize pixels,
-   taille qui convient à l'écran large où l'on prépare les durées et qui
-   les condamne sur un téléphone.
-
-   La règle ne vaut donc qu'au doigt, et elle est en fin de feuille :
-   « .champ input » est plus spécifique qu'« input », et à spécificité
-   égale c'est la dernière règle qui l'emporte. Plus haut, elle ne
-   servirait à rien. */
-@media (pointer: coarse) {
-  input,
-  select,
-  textarea,
-  .champ input,
-  .champ select {
-    font-size: 16px;
-  }
-}
-
-
-.btn-entete { min-width:44px; min-height:44px; }
-.attente:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px; background:var(--fond); border:2px solid #d38b2b; border-radius:12px; font-size:.95rem; }
-.attente span { flex:1 1 190px; }
-.panneau .attente { position:sticky; top:0; z-index:2; margin-bottom:12px; }
-body[data-ecran="minuteur"] main > .attente { display:none; }
-
-/* En paysage court, le bouton d'arrêt reste à côté du minuteur. */
-@media (orientation: landscape) and (max-height: 560px) {
-  #ecran-minuteur {
-    flex-direction: row;
-    padding-block: calc(var(--safe-haut) + 8px) calc(var(--safe-bas) + 8px);
-  }
-  .cadran-zone { min-width: 0; gap: 5px; }
-  .cadran { width: min(45vw, 56svh, 300px); }
-  #ecran-minuteur .bas { width: min(32vw, 240px); padding: 0; }
-}
-
-/* Accueil et configuration rapide */
-#rapide,.infos{max-width:640px;margin:auto;text-align:center}
-#rapide{padding:clamp(12px,7vh,84px) 0 16px}
-#rapide h2{font-size:clamp(22px,4vw,32px);letter-spacing:-.03em;margin:0 0 24px}
-#choix-rapide{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 auto 22px}
-#choix-rapide button{flex-direction:column;background:var(--plateau);border:1px solid var(--ui-bord);border-radius:20px;font-size:clamp(19px,3vw,24px);gap:16px;padding:24px 4px;box-shadow:0 4px 12px #17203b09}
-.mini{display:block;width:clamp(64px,9vw,92px);aspect-ratio:1;border:1px solid var(--ui-bord);border-radius:50%;background:radial-gradient(circle,var(--plateau) 0 36%,transparent 37%),var(--cadran);position:relative}
-.mini:before{content:'';position:absolute;inset:0 auto 50% 49%;width:2px;background:var(--plateau)}
-#btn-regler-vide,#btn-fermer-reglage{background:#6146bb;color:white;border:0;padding:13px 20px}
-.infos{margin-top:30px;font-size:14px;color:var(--ui-texte-doux)}
-.infos .appfoot{margin-top:0}
-summary{cursor:pointer;min-height:44px;padding:12px 0;font-weight:650;touch-action:manipulation}
-.section{border-top:1px solid var(--ui-bord);padding:3px 4px}
-.section[open]{padding-bottom:12px}
-.panneau .aide{color:var(--ui-texte-doux)}
-.panneau-pied{position:sticky;bottom:-16px;background:var(--plateau);padding:10px 0;z-index:1}
-#reglage-lignes .ligne{grid-template-columns:84px minmax(0,1fr);background:var(--fond);border:1px solid var(--ui-bord);padding:14px}
-.ligne-champs{min-width:0;display:grid;grid-template-columns:100%;gap:4px}
-.ligne-champs>*{min-width:0}
-.ligne-champs .champ input,.ligne-champs select{max-width:100%;font-size:16px}
-.ligne-champs .champ-mot{grid-row:1}
-.ligne-champs .champ-sans{grid-row:2}
-.ligne-champs .plus{border-top:1px solid var(--ui-bord)}
-.ligne-champs summary{font-size:15px;color:var(--ui-texte-doux)}
-.ligne-champs .champ-nombre{display:inline-flex;margin:0 8px 8px 0}
-.raccourcis,.outils,.volume{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
-.raccourcis .btn{flex:1;padding:6px 3px;white-space:nowrap;min-width:53px;font-size:15px}
-.raccourcis [aria-pressed=true]{color:white;background:#6146bb;border-color:#6146bb}
-.plus .ligne-actions{margin-top:12px}
-.btn,.interrupteur{min-height:44px}
-#reglage-lignes .replie{display:block;padding:0}
-.replie>:not(.titre-ligne){display:none}
-.titre-ligne{width:100%;justify-content:space-between;overflow-wrap:anywhere;border:0;background:transparent}
-.ligne-picto{border-radius:50%;border:10px solid var(--cadran);font-size:12px}
-.ligne-picto img{padding:9px}
-.ligne-picto .ico{margin:0;width:22px}
-#carre{width:min(230px,100%);display:block;margin:10px auto;touch-action:none;cursor:move}
-#recadrer{text-align:center}
-#nom-modele{min-width:0;width:55%;font-size:16px;border:1px solid var(--ui-bord);border-radius:10px;color:inherit;background:var(--fond);padding:11px}
-#resume{display:flex;gap:10px;overflow-x:auto;margin-bottom:12px}
-#resume span{display:grid;place-items:center;flex:none;max-width:112px;overflow-wrap:anywhere;font-weight:600;padding:10px;border-radius:12px;background:var(--fond)}
-#resume img{width:58px;height:58px;object-fit:contain}
-.poignee{touch-action:none;cursor:grab}
-.poignee:after{content:'⠿';display:block}
-.depot{outline:3px solid var(--cadran)}
-#indice{position:fixed;bottom:18%;left:50%;transform:translateX(-50%);background:var(--ui-texte);color:var(--fond);padding:12px;border-radius:12px;pointer-events:none;z-index:9;white-space:nowrap}
-.maintien{outline:3px solid var(--cadran)}
-#ecran-minuteur .bas{display:flex;align-items:center;gap:10px;padding-top:0}
-#plein{flex:none}
-.cadran-centre{inset:24%}
-.cadran-centre .sans-picto{font-size:clamp(15px,3vw,28px);overflow-wrap:anywhere;max-width:100%}
-.cadran-mot:empty{display:none}
-.doux *{transition:none!important;animation:none!important}
-.doux [data-etat=fini] .cadran-centre{inset:24%}
-.doux .duree:active,.doux .etape-tuile:active{transform:none}
-.doux .cadran,.doux .mini{filter:saturate(.8)}
-.etape-rang{text-transform:uppercase;letter-spacing:.025em}
-.etape-picto[data-vide]:empty{display:none}
-.etapes:has(>li:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr));max-width:540px}
-.etapes:has(>li:only-child){grid-template-columns:1fr;max-width:280px}
-@media(min-height:561px){.cadran{width:min(88vw,calc(100svh - 240px),720px)}}
-@media(max-width:600px){
-  #choix-rapide{grid-template-columns:repeat(2,1fr);max-width:380px}
-  #rapide{padding-top:4vh}
-  #reglage-lignes .ligne:not(.replie){display:block;padding:10px}
-  .ligne-picto{margin:0 auto 10px}
-  .raccourcis .btn{font-size:14px}
-  .panneau-pied{bottom:-14px}
-  .btn{padding-inline:10px}
-}
-@media(orientation:landscape) and (max-height:560px){
-  #ecran-minuteur .bas{flex-direction:column}
-  #rapide{padding:0}
-  #choix-rapide{grid-template-columns:repeat(4,1fr);margin-bottom:8px}
-  #choix-rapide button{padding:10px 0;gap:6px}
-  #rapide h2{margin-bottom:10px}
-  .mini{width:48px}
-}
-
-.ligne-champs{grid-template-columns:minmax(0,1fr) auto;align-items:center}
-.ligne-champs>*{grid-column:1/-1}
-.ligne-champs .precision{grid-column:1}
-.ligne-champs .apercu{grid-column:2;min-height:44px;background:transparent;border:0;color:var(--etape-texte)}
-.ligne-champs:has(.precision[open]) .precision{grid-column:1/-1}
-.etape-vignette.poignee{font-size:20px;font-weight:bold;color:var(--sur-picto);position:relative}
-.poignee:after{position:absolute;bottom:2px;right:2px;background:white;border-radius:4px;padding-inline:3px}
-.exemple[open]{display:flex;flex-direction:column;align-items:center;padding:20px;text-align:center;overflow:auto}
-.exemple .cadran{flex:none;width:min(64vw,48svh,310px)}
-.exemple .sans-picto{font-size:17px}
-.palette button{justify-content:center;min-height:56px;overflow-wrap:anywhere}
-#reglage .ligne-picto{grid-row:1}
-@media(max-width:370px){.lien-compass span{display:none}.raccourcis{gap:4px}.raccourcis .btn{min-width:47px;font-size:13px}}
