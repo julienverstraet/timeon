@@ -1,56 +1,36 @@
 <!doctype html>
-<html lang="fr" data-suite="timeon">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="referrer" content="no-referrer">
-<meta name="description" content="Time’On montre le temps qui reste, ce qui vient après et le déroulé de la journée en images. Rien à installer, aucun compte. Les activités et la journée restent dans ce navigateur.">
-<title>Time'On · Com'Pass</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22app-logo%22%20viewBox%3D%220%200%2032%2032%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g-timeon-carte%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%236B4FD0%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2352C6EA%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20id%3D%22logo-timeon%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22url(%23g-timeon-carte)%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%229.3%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M16%2016%20L16%206.7%20A9.3%209.3%200%201%201%207.95%2020.65%20Z%22%20fill%3D%22%236B4FD0%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
-<link rel="stylesheet" href="css/app.css?v=21">
-<link rel="stylesheet" href="suite.css?v=1">
+<meta name="description" content="Com’Pass a changé d’adresse. Le nouveau site est suite-compass.github.io.">
+<title>Com’Pass a changé d’adresse</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23A73A64%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%236B4FD0%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2352C6EA%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M11.5%2022.3%20L9%2028.8%20L16.3%2023.4%20Z%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2214.8%22%20r%3D%229.3%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M20.24%2010.56%20L17.48%2016.28%20L14.52%2013.32%20Z%22%20fill%3D%22%23ED8B00%22%2F%3E%3Cpath%20d%3D%22M11.76%2019.04%20L17.48%2016.28%20L14.52%2013.32%20Z%22%20fill%3D%22%231C9C4D%22%2F%3E%3C%2Fsvg%3E">
+<style>
+:root{color-scheme:light dark;--fond:#eef1f6;--encre:#1d2733;--doux:#4d5c70}
+@media(prefers-color-scheme:dark){:root{--fond:#1d2733;--encre:#fff;--doux:#b9c6d6}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:var(--fond);color:var(--encre);
+  font:18px/1.45 "Segoe UI",system-ui,sans-serif;text-align:center;
+  padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+main{max-width:620px}
+svg{width:clamp(72px,16vmin,112px);height:auto}
+h1{margin:16px 0 8px;font-size:clamp(28px,6vmin,44px);line-height:1.15}
+p{margin:0;color:var(--doux)}
+a{display:inline-block;margin:26px 0 14px;padding:16px 30px;border-radius:14px;background:#6b4fd0;color:#fff;
+  font-size:21px;font-weight:700;text-decoration:none}
+a:hover{background:#5a40ba}
+a:focus-visible{outline:4px solid #ed8b00;outline-offset:3px}
+.adresse{font-weight:600;color:var(--encre)}
+</style>
 </head>
 <body>
-<dialog class="suite-dialog" id="suite-about" aria-labelledby="suite-title">
-  <div class="suite-heading"><svg class="app-logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="about-g-timeon-carte" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6B4FD0"/><stop offset="1" stop-color="#52C6EA"/></linearGradient></defs><g id="about-logo-timeon"><rect width="32" height="32" rx="9" fill="url(#about-g-timeon-carte)"/><circle cx="16" cy="16" r="9.3" fill="#fff"/><path d="M16 16 L16 6.7 A9.3 9.3 0 1 1 7.95 20.65 Z" fill="#6B4FD0"/></g></svg><h2 id="suite-title">Time’On</h2><button class="suite-close" type="button" aria-label="Fermer" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
-  <p>Lance un minuteur ou prépare une journée en images pour voir le temps restant et les activités à venir.</p>
-  <p>Les activités, les journées et les réglages restent dans ce navigateur. Pour les effacer, ouvrir Réglages puis Mes données. Les recherches et demandes de pictogrammes sont envoyées à ARASAAC.</p>
-  <p>Pictogrammes de Sergio Palao pour <a href="https://arasaac.org/">ARASAAC</a>, propriété du gouvernement d’Aragon, sous licence CC BY-NC-SA.</p>
-  <p>Conçu par Julien, éducateur spécialisé, avec l’assistance de Claude (Anthropic) et de ChatGPT (OpenAI).</p>
-</dialog>
-<header class="suite-bar">
- <div class="suite-name"><svg class="app-logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="g-timeon-carte" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6B4FD0"/><stop offset="1" stop-color="#52C6EA"/></linearGradient></defs><g id="logo-timeon"><rect width="32" height="32" rx="9" fill="url(#g-timeon-carte)"/><circle cx="16" cy="16" r="9.3" fill="#fff"/><path d="M16 16 L16 6.7 A9.3 9.3 0 1 1 7.95 20.65 Z" fill="#6B4FD0"/></g></svg><span>Time’On</span></div>
- <nav aria-label="Accueil"><button id="day">Ma journée</button><button id="quick">Minuteur</button></nav>
- <div class="header-actions"><div class="suite-nav"><a class="lien-compass" href="https://julienverstraet.github.io/" aria-label="Com’Pass, accueil des applications" title="Retour à Com’Pass"><svg class="app-logo" aria-hidden="true" viewBox="0 0 32 32" focusable="false"><defs><linearGradient id="g-compass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A73A64"/><stop offset=".5" stop-color="#6B4FD0"/><stop offset="1" stop-color="#52C6EA"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#g-compass)"/><path d="M11.5 22.3 L9 28.8 L16.3 23.4 Z" fill="#fff"/><circle cx="16" cy="14.8" r="9.3" fill="#fff"/><path d="M20.24 10.56 L17.48 16.28 L14.52 13.32 Z" fill="#ED8B00"/><path d="M11.76 19.04 L17.48 16.28 L14.52 13.32 Z" fill="#1C9C4D"/></svg><span>Com’Pass</span></a><button type="button" class="suite-info" id="suite-info" aria-haspopup="dialog" aria-controls="suite-about" aria-label="À propos" title="À propos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v.3M10 11h2v6m-2 0h4"/></svg><span>À propos</span></button><button type="button" class="square" id="theme" aria-label="Passer au thème sombre"><svg id="icone-soleil" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" focusable="false">
-      <circle cx="12" cy="12" r="4.6" fill="currentColor"/>
-      <path d="M12 1.6v3.1M12 19.3v3.1M1.6 12h3.1M19.3 12h3.1M4.7 4.7l2.2 2.2M17.1 17.1l2.2 2.2M19.3 4.7l-2.2 2.2M6.9 17.1l-2.2 2.2"
-            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-    </svg>
-    <svg id="icone-lune" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" focusable="false" hidden>
-      <path d="M20.5 15.2A9 9 0 0 1 8.8 3.5a9 9 0 1 0 11.7 11.7Z" fill="currentColor"/>
-    </svg></button></div><div id="tools"></div></div>
-</header>
-<main id="main"></main>
-<footer>Les activités, les journées et les réglages restent dans ce navigateur.</footer>
-<dialog id="modal" aria-labelledby="modalTitle"></dialog>
-<div id="status" role="status"></div>
-<script src="js/arasaac.js?v=20"></script>
-<script src="js/signal.js?v=19"></script>
-<script src="js/memoire.js?v=20"></script>
-<script src="js/commandes.js?v=20"></script>
-<script src="js/app.js?v=21"></script>
-<script src="js/reglage.js?v=20"></script>
-<script src="js/pratique.js?v=20"></script>
-<script src="js/minuteur.js?v=19"></script>
-<script src="js/journee.js?v=19"></script>
-<script>
-(function () {
-  const panel = document.getElementById('suite-about');
-  document.getElementById('suite-info').addEventListener('click', function () {
-    panel.showModal();
-    panel.dispatchEvent(new Event('suite-open'));
-  });
-  panel.querySelector('.suite-close').addEventListener('click', function () { panel.close(); });
-})();
-</script>
-</body></html>
+<main>
+  <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="g-compass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A73A64"/><stop offset=".5" stop-color="#6B4FD0"/><stop offset="1" stop-color="#52C6EA"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#g-compass)"/><path d="M11.5 22.3 L9 28.8 L16.3 23.4 Z" fill="#fff"/><circle cx="16" cy="14.8" r="9.3" fill="#fff"/><path d="M20.24 10.56 L17.48 16.28 L14.52 13.32 Z" fill="#ED8B00"/><path d="M11.76 19.04 L17.48 16.28 L14.52 13.32 Z" fill="#1C9C4D"/></svg>
+  <h1>Com’Pass a changé d’adresse</h1>
+  <p>Les créations faites ici ne sont pas copiées sur le nouveau site.</p>
+  <a href="https://suite-compass.github.io/timeon/">Ouvrir le nouveau site</a>
+  <p class="adresse">suite-compass.github.io</p>
+</main>
+</body>
+</html>
