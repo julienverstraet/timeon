@@ -9,7 +9,7 @@ function selectField(label,values,value,change){
     [...options.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(values[i][0]===selected)));
   }
   for(const [key,text] of values){
-    const button=btn('',()=>{highlight(key);change(key)});
+    const button=btn('',()=>{highlight(key);change(key);persist()});
     if(String(key).startsWith('#')){
       const dot=el('span','swatch');
       dot.style.backgroundColor=key;
@@ -24,7 +24,7 @@ function selectField(label,values,value,change){
   highlight(value);group.append(options);return group;
 }
 function toggle(label,value,change){
-  const n=el('input');n.type='checkbox';n.checked=value;n.onchange=()=>change(n.checked);
+  const n=el('input');n.type='checkbox';n.checked=value;n.onchange=()=>{change(n.checked);persist()};
   return field(label,n);
 }
 function settings(){
@@ -34,11 +34,21 @@ function settings(){
     selectField('Disque',[['#7663ce','Violet'],['#287cab','Bleu'],['#228170','Vert'],['#bf6520','Orange']],color,v=>{color=v;document.body.style.setProperty('--disc',v)}),
     selectField('Signal de fin',[['silence','Silence'],['son','Son doux'],...(Signal.vibrationPossible()?[['vibration','Vibration'],['lesdeux','Son et vibration']]:[])],sound,v=>sound=v),
     btn('Tester le signal',()=>{Signal.preparer(true);Signal.jouer(sound)}));
+  const data=el('details');data.append(el('summary','','Mes données'),
+    el('small','','Les activités, les journées et les réglages restent dans ce navigateur.'),
+    btn('Effacer mes données',confirmErase,'wide danger'));
   openPanel('Réglages',
     selectField('Ma journée',[[2,'Maintenant / Après'],[1,'Une activité'],[0,'Journée entière']],mode,v=>{mode=+v;if(screen==='show')showDay()}),
     toggle('Protéger les commandes',protectedMode,v=>{protectedMode=v;if(screen==='show')showDay()}),
-    el('small','','En mode protégé, maintenir le bouton de confirmation 2 secondes pour modifier ou arrêter.'),more,
+    el('small','','En mode protégé, maintenir le bouton de confirmation 2 secondes pour modifier ou arrêter.'),more,data,
     btn('Fermer',closePanel,'wide primary'));
+}
+function confirmErase(){
+  const cancel=btn('Annuler',settings);
+  openPanel('Effacer mes données ?',
+    el('p','','Tes activités, tes journées types, ta journée et tes réglages seront retirés de ce navigateur. On ne pourra pas les retrouver.'),
+    box('actions',cancel,btn('Tout effacer',eraseAll,'danger')));
+  cancel.focus();
 }
 function timeFields(seconds=0){
   function input(n,max){

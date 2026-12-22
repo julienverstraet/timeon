@@ -182,9 +182,9 @@ details>.line>button{flex:none;white-space:nowrap}
  .sequence .row{display:flex;width:100%;flex-direction:row;margin-bottom:8px;break-inside:avoid;opacity:1}
  .row .num{position:static}
 }
-#retry{font-size:.87rem;color:var(--muted);background:var(--paper);text-align:center;padding:6px}
-.reading #retry{display:none}
-@media print{#retry{display:none}}
+#retry,#unsaved{font-size:.87rem;color:var(--muted);background:var(--paper);text-align:center;padding:6px}
+.reading :is(#retry,#unsaved){display:none}
+@media print{#retry,#unsaved{display:none}}
 /* Repères de commande identiques en thème clair et sombre. */
 .command{display:block;width:24px;height:24px;flex:0 0 auto;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 button:has(>.command){gap:8px}

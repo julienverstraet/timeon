@@ -22,12 +22,15 @@ function setTheme(dark){
   button.title=dark?'Passer au thème clair':'Passer au thème sombre';
   button.setAttribute('aria-label',button.title);
 }
-function followTheme(){setTheme(systemTheme.matches)}
+// Sans choix enregistré, on suit le thème de l’appareil.
+function followTheme(){if(!theme)setTheme(systemTheme.matches)}
+if(theme)setTheme(theme==='dark');
 followTheme();
 systemTheme.addEventListener('change',followTheme);
 $('theme').onclick=()=>{
-  systemTheme.removeEventListener('change',followTheme);
-  setTheme(document.documentElement.dataset.theme!=='dark');
+  theme=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  setTheme(theme==='dark');
+  persist();
 };
 for(const id of ['day','quick'])Commandes.mark($(id),$(id).textContent);
 function btn(label,fn,cls='',symbol){
@@ -50,6 +53,7 @@ function openPanel(title,...nodes){
   modal.replaceChildren(box('line',h,x),...nodes);
   if(!modal.open)modal.showModal();
   modal.scrollTop=0;
+  persist();
 }
 function closePanel(){modal.close();modal.replaceChildren()}
 modal.oncancel=e=>{e.preventDefault();closePanel()};
@@ -80,6 +84,7 @@ function view(id,...nodes){
   }
   main.replaceChildren(...nodes);
   $('status').textContent='';
+  persist();
 }
 function unlock(fn){
   if(!protectedMode)return fn();
@@ -106,7 +111,3 @@ function options(){
 }
 $('day').onclick=()=>edit();
 $('quick').onclick=()=>quick();
-window.addEventListener('pagehide',e=>{
-  if(e.persisted)document.body.hidden=true;
-});
-window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});

@@ -73,5 +73,5 @@ function templates(){
     },'wide primary'));field.focus();
   },'wide');
   save.disabled=!steps.length;
-  openPanel('Journées types',list,save,el('small','','Les modèles personnalisés disparaissent à la fermeture ou au rechargement.'));
+  openPanel('Journées types',list,save,el('small','','Les modèles restent dans ce navigateur.'));
 }

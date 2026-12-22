@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
+<meta name="description" content="Time’On montre le temps qui reste, ce qui vient après et le déroulé de la journée en images. Rien à installer, aucun compte. Les activités et la journée restent dans ce navigateur.">
 <title>Time'On · Com'Pass</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22app-logo%22%20viewBox%3D%220%200%2032%2032%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g-timeon-carte%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%236B4FD0%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2352C6EA%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20id%3D%22logo-timeon%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22url(%23g-timeon-carte)%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%229.3%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M16%2016%20L16%206.7%20A9.3%209.3%200%201%201%207.95%2020.65%20Z%22%20fill%3D%22%236B4FD0%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
-<link rel="stylesheet" href="css/app.css?v=20">
+<link rel="stylesheet" href="css/app.css?v=21">
 <link rel="stylesheet" href="suite.css?v=1">
 </head>
 <body>
 <dialog class="suite-dialog" id="suite-about" aria-labelledby="suite-title">
   <div class="suite-heading"><svg class="app-logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="about-g-timeon-carte" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6B4FD0"/><stop offset="1" stop-color="#52C6EA"/></linearGradient></defs><g id="about-logo-timeon"><rect width="32" height="32" rx="9" fill="url(#about-g-timeon-carte)"/><circle cx="16" cy="16" r="9.3" fill="#fff"/><path d="M16 16 L16 6.7 A9.3 9.3 0 1 1 7.95 20.65 Z" fill="#6B4FD0"/></g></svg><h2 id="suite-title">Time’On</h2><button class="suite-close" type="button" aria-label="Fermer" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
   <p>Lance un minuteur ou prépare une journée en images pour voir le temps restant et les activités à venir.</p>
-  <p>Les activités, les images et les réglages restent en mémoire jusqu’au rechargement. Les recherches et demandes de pictogrammes sont envoyées à ARASAAC.</p>
+  <p>Les activités, les journées et les réglages restent dans ce navigateur. Pour les effacer, ouvrir Réglages puis Mes données. Les recherches et demandes de pictogrammes sont envoyées à ARASAAC.</p>
   <p>Pictogrammes de Sergio Palao pour <a href="https://arasaac.org/">ARASAAC</a>, propriété du gouvernement d’Aragon, sous licence CC BY-NC-SA.</p>
   <p>Conçu par Julien, éducateur spécialisé, avec l’assistance de Claude (Anthropic) et de ChatGPT (OpenAI).</p>
 </dialog>
@@ -30,16 +31,16 @@
     </svg></button></div><div id="tools"></div></div>
 </header>
 <main id="main"></main>
-<footer>Rien n’est enregistré. Recharger ou fermer la page efface la préparation.</footer>
+<footer>Les activités, les journées et les réglages restent dans ce navigateur.</footer>
 <dialog id="modal" aria-labelledby="modalTitle"></dialog>
 <div id="status" role="status"></div>
-<script src="js/arasaac.js?v=19"></script>
+<script src="js/arasaac.js?v=20"></script>
 <script src="js/signal.js?v=19"></script>
-<script src="js/memoire.js?v=19"></script>
-<script src="js/commandes.js?v=19"></script>
-<script src="js/app.js?v=20"></script>
-<script src="js/reglage.js?v=19"></script>
-<script src="js/pratique.js?v=19"></script>
+<script src="js/memoire.js?v=20"></script>
+<script src="js/commandes.js?v=20"></script>
+<script src="js/app.js?v=21"></script>
+<script src="js/reglage.js?v=20"></script>
+<script src="js/pratique.js?v=20"></script>
 <script src="js/minuteur.js?v=19"></script>
 <script src="js/journee.js?v=19"></script>
 <script>

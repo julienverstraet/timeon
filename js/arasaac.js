@@ -74,11 +74,13 @@
     return out;
   }
 
-  // Partage entre les vues, uniquement pour la durée de la page.
+  // Partage entre les vues pour la durée de la page. Le navigateur peut aussi
+  // garder l'image, pour retrouver ses activités même avec un réseau faible.
   const images = new Map();
+  const options = {cache:'force-cache', credentials:'omit'};
   async function load(id) {
-    let response = await fetch(thumbUrl(id), {cache:'no-store', credentials:'omit'});
-    if (response.status===404) response=await fetch(imageUrl(id,500), {cache:'no-store', credentials:'omit'});
+    let response = await fetch(thumbUrl(id), options);
+    if (response.status===404) response=await fetch(imageUrl(id,500), options);
     if (!response.ok) throw Error('Image indisponible');
     const blob = await response.blob();
     const src = URL.createObjectURL(blob);
